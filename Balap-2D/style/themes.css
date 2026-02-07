@@ -1,0 +1,21 @@
+:root{
+    --accent:#00ffcc;
+    --bg-dark:#0f0f0f;
+    --bg-light:#f4f4f4;
+    --text-dark:#fff;
+    --text-light:#000;
+}
+
+.theme-dark{
+    background:var(--bg-dark);
+    color:var(--text-dark);
+}
+
+.theme-light{
+    background:var(--bg-light);
+    color:var(--text-light);
+}
+
+.rounded{
+    border-radius:16px;
+}

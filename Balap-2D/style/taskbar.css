@@ -1,0 +1,54 @@
+#taskbar{
+    position:absolute;
+    bottom:12px;
+    left:50%;
+    transform:translateX(-50%);
+    height:48px;
+    padding:0 16px;
+    background:rgba(30,30,30,.8);
+    backdrop-filter:blur(15px);
+    border-radius:16px;
+    display:flex;
+    align-items:center;
+    gap:18px;
+    z-index:20;
+}
+
+#start-button{
+    width:36px;
+    height:36px;
+    border-radius:10px;
+    background:#00ffcc;
+    color:#000;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    cursor:pointer;
+    font-weight:bold;
+}
+
+#taskbar-apps{
+    display:flex;
+    gap:14px;
+}
+
+.task-icon{
+    width:34px;
+    height:34px;
+    border-radius:10px;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    cursor:pointer;
+    transition:.2s;
+}
+
+.task-icon:hover{
+    background:rgba(255,255,255,.1);
+}
+
+#system-tray{
+    margin-left:10px;
+    font-size:13px;
+    opacity:.9;
+}
