@@ -1,0 +1,1503 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Zenn OS 4.0</title>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:ital,wght@0,300;0,400;0,500;0,600;0,700;0,800;1,400&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#0a0c10;--panel:#13161f;--panel2:#1a1d28;--panel3:#1f2335;
+  --glass:rgba(255,255,255,.04);--b:rgba(255,255,255,.07);--bh:rgba(255,255,255,.14);
+  --zen:#7c6aff;--mac:#30d158;--win:#0078d4;--ub:#e95420;--glow:#a78bfa;
+  --t1:#f1f3fa;--t2:#8892aa;--t3:#454e66;
+  --red:#ff3d5a;--red2:#ff6b35;--blue:#4f8ef7;--grn:#22c55e;--ylw:#f59e0b;
+  --f:'Plus Jakarta Sans',sans-serif;--mono:'JetBrains Mono',monospace;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:var(--f);background:var(--bg);color:var(--t1);height:100vh;overflow:hidden;user-select:none}
+input,textarea,select,button{font-family:var(--f)}
+button{cursor:pointer}
+
+/* WALLPAPER */
+#wp{position:fixed;inset:0;z-index:0;transition:background 1s}
+#wp::after{content:'';position:absolute;inset:0;background-image:url("data:image/svg+xml,%3Csvg width='60' height='60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='%23fff' fill-opacity='.008'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/svg%3E")}
+
+/* TOPBAR */
+#topbar{position:fixed;top:0;left:0;right:0;height:28px;background:rgba(8,10,16,.93);backdrop-filter:blur(24px);border-bottom:1px solid var(--b);display:flex;align-items:center;justify-content:space-between;padding:0 14px;z-index:2000;font-size:12px}
+.tbl{font-weight:800;font-size:13px;color:var(--glow);cursor:pointer}
+.tbm{display:flex;gap:14px}.tbm span{cursor:pointer;color:var(--t1);opacity:.85;transition:opacity .12s}.tbm span:hover{opacity:1}
+.tbr{display:flex;align-items:center;gap:12px;color:var(--t2);font-size:11.5px}.tbr span{cursor:pointer;transition:color .12s}.tbr span:hover{color:var(--t1)}.tbtime{color:var(--t1)!important;font-weight:600}
+
+/* DESKTOP */
+#desk{position:fixed;inset:28px 0 72px 0;z-index:1;padding:18px;display:flex;flex-direction:column;flex-wrap:wrap;align-content:flex-start;gap:8px}
+.dico{display:flex;flex-direction:column;align-items:center;gap:5px;width:80px;padding:8px 4px;border-radius:10px;cursor:pointer;transition:background .15s}.dico:hover{background:rgba(255,255,255,.08)}
+.dico .di{width:52px;height:52px;border-radius:13px;display:flex;align-items:center;justify-content:center;font-size:27px;box-shadow:0 4px 16px rgba(0,0,0,.5)}
+.dico p{font-size:11px;color:var(--t1);text-align:center;text-shadow:0 1px 5px rgba(0,0,0,.9);line-height:1.3}
+
+/* WINDOWS */
+.win{position:fixed;background:var(--panel);border:1px solid var(--bh);border-radius:14px;box-shadow:0 20px 70px rgba(0,0,0,.7);overflow:hidden;display:flex;flex-direction:column;z-index:500;min-width:320px;min-height:200px}
+.win.active{box-shadow:0 28px 90px rgba(0,0,0,.85),0 0 0 1px rgba(124,106,255,.28);z-index:600}
+.win.minimized{display:none!important}
+.wtb{height:38px;padding:0 12px;background:rgba(255,255,255,.025);border-bottom:1px solid var(--b);display:flex;align-items:center;gap:7px;cursor:move;flex-shrink:0;position:relative}
+.wb{width:13px;height:13px;border-radius:50%;cursor:pointer;flex-shrink:0;transition:filter .12s}.wb:hover{filter:brightness(1.3)}
+.wbc{background:#ff5f57}.wbm{background:#ffbd2e}.wbx{background:#28c840}
+.wttl{position:absolute;left:50%;transform:translateX(-50%);font-size:12px;color:var(--t2);pointer-events:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:55%}
+.wcon{flex:1;overflow:hidden;position:relative;display:flex;flex-direction:column}
+.wrz{position:absolute;bottom:0;right:0;width:14px;height:14px;cursor:se-resize;z-index:10}
+.wrz::after{content:'';position:absolute;bottom:3px;right:3px;width:7px;height:7px;border-right:2px solid rgba(255,255,255,.18);border-bottom:2px solid rgba(255,255,255,.18);border-radius:1px}
+
+/* DOCK */
+#dock{position:fixed;bottom:7px;left:50%;transform:translateX(-50%);height:60px;background:rgba(255,255,255,.07);backdrop-filter:blur(30px) saturate(180%);border:1px solid var(--bh);border-radius:20px;display:flex;align-items:center;gap:4px;padding:0 12px;z-index:2000;box-shadow:0 8px 30px rgba(0,0,0,.6),inset 0 1px 0 rgba(255,255,255,.1);transition:opacity .3s,transform .3s}
+.dd{width:44px;height:44px;border-radius:11px;display:flex;align-items:center;justify-content:center;font-size:24px;cursor:pointer;transition:transform .2s cubic-bezier(.34,1.56,.64,1);position:relative}
+.dd:hover{transform:scale(1.38) translateY(-10px)}.dd:hover .dtt{opacity:1;transform:translateX(-50%) translateY(0)}
+.dd.run::after{content:'';position:absolute;bottom:-6px;left:50%;transform:translateX(-50%);width:4px;height:4px;border-radius:50%;background:var(--glow)}
+.dtt{position:absolute;bottom:calc(100%+10px);left:50%;transform:translateX(-50%) translateY(4px);background:rgba(15,18,26,.96);border:1px solid var(--b);border-radius:7px;padding:4px 10px;font-size:11px;white-space:nowrap;pointer-events:none;opacity:0;transition:opacity .14s,transform .14s}
+.dsep{width:1px;height:32px;background:var(--b);margin:0 4px}
+
+/* TRAY */
+#tray{position:fixed;bottom:0;right:0;height:46px;padding:0 14px;display:flex;align-items:center;gap:10px;z-index:2001;font-size:11px;color:var(--t2)}
+.tri{cursor:pointer;font-size:14px;transition:color .12s}.tri:hover{color:var(--t1)}
+.tclk{display:flex;flex-direction:column;align-items:flex-end;gap:1px;cursor:pointer}
+.tt{font-size:12px;color:var(--t1);font-weight:600;font-family:var(--mono)}.td{font-size:10px;color:var(--t3)}
+
+/* SPOTLIGHT */
+#sp{position:fixed;inset:0;background:rgba(0,0,0,.55);backdrop-filter:blur(10px);z-index:3000;display:none;align-items:flex-start;justify-content:center;padding-top:110px}
+#sp.open{display:flex}
+.spbox{width:560px;background:rgba(16,20,30,.96);border:1px solid var(--bh);border-radius:16px;overflow:hidden;box-shadow:0 30px 80px rgba(0,0,0,.8)}
+.spinr{display:flex;align-items:center;gap:10px;padding:14px 18px;border-bottom:1px solid var(--b)}
+.spinr .spi{font-size:18px;color:var(--t3)}
+#spinput{flex:1;background:transparent;border:none;outline:none;font-size:17px;color:var(--t1);font-family:var(--f);caret-color:var(--glow)}
+.spres{max-height:300px;overflow-y:auto}
+.spitem{display:flex;align-items:center;gap:12px;padding:10px 18px;cursor:pointer;transition:background .1s}.spitem:hover{background:rgba(124,106,255,.15)}
+.spico{font-size:20px;width:26px;text-align:center}.spname{font-size:13.5px;color:var(--t1);font-weight:500}.spcat{font-size:11px;color:var(--t3)}
+
+/* CONTEXT MENU */
+#ctx{position:fixed;z-index:4000;background:rgba(16,20,30,.97);border:1px solid var(--bh);border-radius:10px;padding:5px;min-width:190px;box-shadow:0 12px 40px rgba(0,0,0,.8);display:none;backdrop-filter:blur(20px)}
+#ctx.open{display:block}
+.cxi{padding:7px 13px;border-radius:6px;font-size:13px;color:var(--t2);cursor:pointer;display:flex;align-items:center;gap:9px;transition:background .1s,color .1s}.cxi:hover{background:rgba(124,106,255,.18);color:var(--t1)}
+.cxs{height:1px;background:var(--b);margin:4px 5px}
+
+/* TOASTS */
+#toasts{position:fixed;top:36px;right:14px;z-index:5000;display:flex;flex-direction:column;gap:7px;pointer-events:none}
+.toast{background:rgba(16,20,30,.97);border:1px solid var(--bh);border-left:3px solid var(--zen);border-radius:12px;padding:11px 15px;min-width:270px;max-width:340px;box-shadow:0 8px 24px rgba(0,0,0,.7);display:flex;gap:10px;align-items:flex-start;animation:tin .3s ease;pointer-events:all}
+.toast.success{border-left-color:var(--grn)}.toast.error{border-left-color:var(--red)}
+@keyframes tin{from{opacity:0;transform:translateX(28px)}to{opacity:1;transform:translateX(0)}}
+.ttico{font-size:18px}.tttl{font-size:12.5px;font-weight:700;color:var(--t1)}.ttmsg{font-size:11.5px;color:var(--t2);margin-top:2px}
+
+/* BOOT */
+#boot{position:fixed;inset:0;z-index:9999;background:var(--bg);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px;transition:opacity .5s}
+#boot.gone{opacity:0;pointer-events:none}
+.blog{font-size:72px;animation:bp 1.4s ease-in-out infinite}
+@keyframes bp{0%,100%{filter:drop-shadow(0 0 16px rgba(124,106,255,.4))}50%{filter:drop-shadow(0 0 50px rgba(124,106,255,.9))}}
+.bname{font-size:30px;font-weight:800;background:linear-gradient(135deg,var(--glow),var(--win));-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.bsub{font-size:12px;color:var(--t3);font-family:var(--mono)}
+.bprog{width:220px;height:3px;background:rgba(255,255,255,.06);border-radius:2px;overflow:hidden}
+.bpfill{height:100%;background:linear-gradient(90deg,var(--zen),var(--win));border-radius:2px;animation:bl 2.4s ease forwards}
+@keyframes bl{from{width:0}to{width:100%}}
+
+/* ═══════════════════════════════════════
+   ZENNTUBE FULL PLATFORM STYLES
+═══════════════════════════════════════ */
+.zt{display:flex;flex-direction:column;height:100%;background:var(--panel);overflow:hidden;position:relative}
+
+/* ZT TOPBAR */
+.ztbar{display:flex;align-items:center;gap:8px;padding:6px 10px;background:rgba(0,0,0,.35);border-bottom:1px solid var(--b);flex-shrink:0;min-height:46px}
+.ztlogo{display:flex;align-items:center;gap:7px;cursor:pointer;flex-shrink:0;text-decoration:none}
+.ztlogo-ico{width:28px;height:28px;border-radius:8px;background:linear-gradient(135deg,var(--red),var(--red2));display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:900;color:#fff;box-shadow:0 3px 10px rgba(255,61,90,.4);flex-shrink:0}
+.ztlogo-txt{font-size:14px;font-weight:800;color:var(--t1);white-space:nowrap}
+.ztlogo-txt span{color:var(--red)}
+.ztsrch{flex:1;display:flex;align-items:center;background:rgba(255,255,255,.06);border:1px solid var(--b);border-radius:20px;overflow:hidden;max-width:360px;min-width:120px;transition:border .15s}
+.ztsrch:focus-within{border-color:var(--red)}
+.ztsrch input{flex:1;background:transparent;border:none;outline:none;color:var(--t1);padding:6px 12px;font-size:12px;font-family:var(--f);caret-color:var(--red);min-width:60px}
+.ztsrch input::placeholder{color:var(--t3)}
+.ztsrch button{padding:6px 10px;background:transparent;border:none;border-left:1px solid var(--b);color:var(--t2);cursor:pointer;transition:color .12s;font-size:13px}.ztsrch button:hover{color:var(--red)}
+.zt-upbtn{display:flex;align-items:center;gap:5px;padding:6px 12px;background:linear-gradient(135deg,var(--red),var(--red2));border:none;border-radius:16px;color:#fff;font-size:11.5px;font-weight:700;cursor:pointer;white-space:nowrap;box-shadow:0 3px 10px rgba(255,61,90,.3);transition:transform .14s,box-shadow .14s;flex-shrink:0}
+.zt-upbtn:hover{transform:translateY(-1px);box-shadow:0 5px 16px rgba(255,61,90,.5)}
+.zt-ava-btn{width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:12px;cursor:pointer;flex-shrink:0;border:2px solid var(--b);transition:border-color .12s;background:linear-gradient(135deg,var(--zen),var(--win))}
+.zt-ava-btn:hover{border-color:var(--red)}
+
+/* ZT BODY */
+.ztbody{display:flex;flex:1;overflow:hidden}
+
+/* ZT SIDEBAR */
+.ztsb{width:150px;flex-shrink:0;background:rgba(0,0,0,.2);border-right:1px solid var(--b);padding:7px 5px;overflow-y:auto;display:flex;flex-direction:column}
+.ztnav{display:flex;align-items:center;gap:7px;padding:6px 9px;border-radius:8px;cursor:pointer;color:var(--t2);font-size:12px;font-weight:500;transition:background .1s,color .1s;white-space:nowrap}
+.ztnav:hover{background:rgba(255,255,255,.06);color:var(--t1)}
+.ztnav.on{background:rgba(255,61,90,.13);color:var(--red)}
+.ztnav .zni{font-size:14px;width:18px;text-align:center;flex-shrink:0}
+.zt-cat-lbl{font-size:9px;color:var(--t3);text-transform:uppercase;letter-spacing:1px;font-weight:700;padding:8px 9px 3px}
+.ztsb-footer{margin-top:auto;padding:8px;border-top:1px solid var(--b);font-size:10px;color:var(--t3);line-height:1.8}
+
+/* ZT MAIN */
+.ztmain{flex:1;overflow-y:auto;padding:12px}
+
+/* ZT PAGES */
+.ztpage{display:none;height:100%}.ztpage.on{display:flex;flex-direction:column}
+
+/* HERO */
+.zt-hero{background:linear-gradient(135deg,rgba(255,61,90,.1),rgba(79,142,247,.07));border:1px solid rgba(255,61,90,.2);border-radius:12px;padding:18px 22px;margin-bottom:14px;position:relative;overflow:hidden;flex-shrink:0}
+.zt-hero::before{content:'';position:absolute;right:0;top:0;bottom:0;width:45%;background:radial-gradient(ellipse at right,rgba(255,61,90,.12),transparent);pointer-events:none}
+.zt-hero-ico{position:absolute;right:16px;top:50%;transform:translateY(-50%);font-size:48px;opacity:.12}
+.zt-hero h1{font-size:18px;font-weight:800;margin-bottom:3px}.zt-hero h1 span{color:var(--red)}
+.zt-hero p{font-size:12px;color:var(--t2);line-height:1.6;max-width:360px}
+.zt-hero-btns{display:flex;gap:7px;margin-top:10px;flex-wrap:wrap}
+.ztbtn{padding:6px 14px;border-radius:16px;font-size:11.5px;font-weight:700;cursor:pointer;transition:all .14s;border:none}
+.ztbtn-red{background:linear-gradient(135deg,var(--red),var(--red2));color:#fff;box-shadow:0 3px 10px rgba(255,61,90,.3)}.ztbtn-red:hover{transform:translateY(-1px);box-shadow:0 5px 16px rgba(255,61,90,.5)}
+.ztbtn-ghost{background:transparent;color:var(--t1);border:1px solid var(--bh)!important}.ztbtn-ghost:hover{background:rgba(255,255,255,.08)}
+.ztbtn-sm{padding:5px 12px;font-size:11px}
+
+/* FILTER TABS */
+.zt-ftabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px;flex-shrink:0}
+.ztf{padding:5px 13px;border-radius:16px;font-size:11.5px;font-weight:600;cursor:pointer;border:1px solid var(--b);background:rgba(255,255,255,.04);color:var(--t2);transition:all .14s;white-space:nowrap}
+.ztf:hover{color:var(--t1)}.ztf.on{background:rgba(255,61,90,.13);border-color:var(--red);color:var(--red)}
+
+/* VIDEO GRID */
+.zt-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:12px}
+.vc{background:var(--panel2);border:1px solid var(--b);border-radius:10px;overflow:hidden;cursor:pointer;transition:transform .16s,box-shadow .16s,border-color .16s}
+.vc:hover{transform:translateY(-3px);box-shadow:0 10px 30px rgba(0,0,0,.5);border-color:var(--bh)}
+.vc-tb{width:100%;aspect-ratio:16/9;background:#050508;position:relative;overflow:hidden}
+.vc-tb video{width:100%;height:100%;object-fit:cover;display:block}
+.vc-tb .vc-ov{position:absolute;inset:0;background:transparent;display:flex;align-items:center;justify-content:center;transition:background .16s}
+.vc:hover .vc-ov{background:rgba(0,0,0,.3)}
+.vc-play{width:40px;height:40px;border-radius:50%;background:rgba(255,61,90,.9);display:flex;align-items:center;justify-content:center;font-size:16px;opacity:0;transform:scale(.7);transition:opacity .16s,transform .16s}
+.vc:hover .vc-play{opacity:1;transform:scale(1)}
+.vc-dur{position:absolute;bottom:4px;right:5px;background:rgba(0,0,0,.85);border-radius:4px;padding:1px 5px;font-size:10px;font-family:var(--mono);color:#fff}
+.vc-shorts-badge{position:absolute;top:5px;left:5px;background:var(--red);border-radius:4px;padding:1px 6px;font-size:9px;font-weight:700;color:#fff}
+.vc-live-badge{position:absolute;top:5px;left:5px;background:#ff0000;border-radius:4px;padding:1px 6px;font-size:9px;font-weight:700;color:#fff;animation:pulse 1.5s infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.6}}
+.vc-info{padding:8px 10px 10px}
+.vc-title{font-size:12px;font-weight:600;color:var(--t1);line-height:1.4;margin-bottom:4px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.vc-meta{display:flex;align-items:flex-start;gap:6px}
+.vc-ava{width:22px;height:22px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:9px;font-weight:800;color:#fff;flex-shrink:0;margin-top:1px}
+.vc-stats{font-size:10.5px;color:var(--t3);margin-top:1px}
+.vc-badge{font-size:9px;padding:1px 5px;border-radius:4px;font-weight:700;display:inline-block;margin-left:3px}
+.b-new{background:rgba(255,61,90,.14);color:var(--red)}.b-hot{background:rgba(79,142,247,.14);color:var(--blue)}.b-mine{background:rgba(34,197,94,.14);color:var(--grn)}
+
+/* EMPTY STATE */
+.zt-empty{display:flex;flex-direction:column;align-items:center;justify-content:center;padding:50px 20px;gap:10px;color:var(--t3);text-align:center;grid-column:1/-1}
+.zt-empty .ei{font-size:48px;opacity:.5}
+.zt-empty h3{font-size:16px;color:var(--t2);font-weight:700}
+.zt-empty p{font-size:12px;max-width:260px;line-height:1.7}
+
+/* SKELETON */
+.skel{background:linear-gradient(90deg,var(--panel) 25%,var(--panel2) 50%,var(--panel) 75%);background-size:200% 100%;animation:shim 1.4s infinite;border-radius:8px}
+@keyframes shim{0%{background-position:200% 0}100%{background-position:-200% 0}}
+
+/* ── PLAYER ── */
+.ztplayer{display:flex;flex-direction:column;height:100%;overflow:hidden}
+.ztplayer-back{display:flex;align-items:center;gap:6px;padding:8px 12px;font-size:12px;color:var(--t2);cursor:pointer;flex-shrink:0;border-bottom:1px solid var(--b);background:rgba(0,0,0,.15);transition:color .12s}.ztplayer-back:hover{color:var(--t1)}
+.ztplayer-body{display:flex;flex:1;overflow:hidden}
+.ztplayer-main{flex:1;overflow-y:auto;padding:12px;display:flex;flex-direction:column;gap:8px}
+.zt-vid-shell{width:100%;background:#000;border-radius:10px;overflow:hidden;flex-shrink:0;position:relative}
+.zt-vid-shell.theater{position:fixed;inset:0;z-index:700;border-radius:0;margin:0}
+.zt-vid-shell video{width:100%;display:block;background:#000}
+.zt-controls{position:absolute;bottom:0;left:0;right:0;background:linear-gradient(transparent,rgba(0,0,0,.85));padding:8px 12px 10px;opacity:0;transition:opacity .2s}
+.zt-vid-shell:hover .zt-controls{opacity:1}
+.zt-progress{width:100%;height:4px;background:rgba(255,255,255,.2);border-radius:2px;cursor:pointer;margin-bottom:7px;position:relative}
+.zt-progress-fill{height:100%;background:var(--red);border-radius:2px;pointer-events:none;transition:width .1s}
+.zt-progress-buf{position:absolute;top:0;left:0;height:100%;background:rgba(255,255,255,.25);border-radius:2px;pointer-events:none}
+.zt-ctrlrow{display:flex;align-items:center;gap:8px}
+.zt-cb{background:transparent;border:none;color:#fff;font-size:14px;cursor:pointer;padding:2px;transition:color .12s;width:24px;text-align:center}.zt-cb:hover{color:var(--red)}
+.zt-vol{display:flex;align-items:center;gap:5px}
+.zt-vol input{width:60px;accent-color:var(--red);cursor:pointer}
+.zt-ctime{font-size:10.5px;font-family:var(--mono);color:rgba(255,255,255,.8);margin-left:2px}
+.zt-cright{margin-left:auto;display:flex;align-items:center;gap:6px}
+.zt-speed-sel{background:rgba(0,0,0,.6);border:1px solid rgba(255,255,255,.2);border-radius:5px;color:#fff;font-size:10px;padding:2px 5px;cursor:pointer;font-family:var(--mono)}.zt-speed-sel option{background:#1a1d28}
+
+/* Pip indicator */
+.zt-pip-bar{display:flex;align-items:center;gap:8px;padding:6px 12px;background:rgba(255,61,90,.1);border-radius:8px;font-size:12px;color:var(--red);margin-top:4px;flex-shrink:0}
+
+.zt-vid-title{font-size:15px;font-weight:700;line-height:1.4}
+.zt-vid-metarow{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px}
+.zt-vid-chinfo{display:flex;align-items:center;gap:9px}
+.zt-vid-chava{width:34px;height:34px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:13px;color:#fff;flex-shrink:0}
+.zt-vid-chname{font-size:13px;font-weight:700}
+.zt-vid-chsub{font-size:10.5px;color:var(--t3)}
+.zt-vid-acts{display:flex;gap:6px;flex-wrap:wrap}
+.ztact{display:flex;align-items:center;gap:5px;padding:6px 12px;border-radius:16px;border:1px solid var(--bh);background:rgba(255,255,255,.05);font-size:11.5px;cursor:pointer;color:var(--t1);transition:background .12s,border-color .12s;white-space:nowrap}
+.ztact:hover{background:rgba(255,255,255,.1)}.ztact.on{background:rgba(255,61,90,.14);border-color:var(--red);color:var(--red)}
+
+/* SUBSCRIBE BTN */
+.sub-btn{padding:7px 16px;border-radius:20px;border:none;font-size:12px;font-weight:700;cursor:pointer;transition:all .14s;background:var(--t1);color:var(--bg)}
+.sub-btn.subbed{background:rgba(255,255,255,.1);color:var(--t1);border:1px solid var(--bh)}
+.sub-btn.subbed:hover{background:rgba(255,61,90,.12);color:var(--red);border-color:var(--red)}
+
+/* DESC BOX */
+.zt-desc-box{background:rgba(0,0,0,.2);border-radius:9px;padding:10px 12px;font-size:12px;color:var(--t2);line-height:1.75;cursor:pointer}
+.zt-desc-stats{font-weight:700;color:var(--t1);font-size:12.5px;margin-bottom:4px}
+.zt-desc-body{overflow:hidden;max-height:50px;transition:max-height .3s}.zt-desc-body.open{max-height:500px}
+.zt-desc-more{color:var(--red);font-size:11px;margin-top:5px;font-weight:700}
+
+/* CHAPTERS */
+.zt-chapters{margin-top:2px}
+.zt-chap{display:flex;align-items:center;gap:8px;padding:5px 8px;border-radius:7px;cursor:pointer;font-size:11.5px;transition:background .12s}
+.zt-chap:hover{background:rgba(255,255,255,.06)}.zt-chap.active{background:rgba(255,61,90,.1);color:var(--red)}
+.zt-chap-ts{font-family:var(--mono);font-size:10.5px;color:var(--blue);flex-shrink:0;min-width:36px}
+
+/* COMMENTS */
+.zt-comments{margin-top:4px}
+.cmt-hd{font-size:13px;font-weight:700;margin-bottom:10px;display:flex;align-items:center;gap:8px}
+.cmt-form{display:flex;gap:8px;margin-bottom:14px;align-items:flex-start}
+.cmt-form .zt-vid-chava{margin-top:4px}
+.cmt-inp{flex:1;background:transparent;border:none;border-bottom:1px solid var(--bh);outline:none;color:var(--t1);font-size:12.5px;font-family:var(--f);padding:6px 0;caret-color:var(--red);transition:border-color .15s}.cmt-inp:focus{border-color:var(--red)}
+.cmt-item{display:flex;gap:8px;margin-bottom:12px}
+.cmt-body{flex:1}
+.cmt-name{font-size:12px;font-weight:700;color:var(--t1)}.cmt-time{font-size:10.5px;color:var(--t3);margin-left:6px}
+.cmt-text{font-size:12px;color:var(--t2);margin:3px 0;line-height:1.6}
+.cmt-acts{display:flex;gap:10px;font-size:11px;color:var(--t3)}
+.cmt-act{cursor:pointer;transition:color .12s;display:flex;align-items:center;gap:3px}.cmt-act:hover{color:var(--t1)}.cmt-act.liked{color:var(--red)}
+.cmt-replies{margin-left:30px;margin-top:6px}
+.reply-form{display:flex;gap:6px;margin-top:6px;margin-bottom:8px}
+.reply-inp{flex:1;background:transparent;border:none;border-bottom:1px solid var(--bh);outline:none;color:var(--t1);font-size:12px;font-family:var(--f);padding:4px 0;caret-color:var(--red);transition:border-color .15s}.reply-inp:focus{border-color:var(--red)}
+
+/* QUEUE SIDEBAR */
+.zt-queue{width:240px;flex-shrink:0;border-left:1px solid var(--b);overflow-y:auto;padding:8px 7px;background:rgba(0,0,0,.15)}
+.zt-queue-hd{font-size:12px;font-weight:700;padding:3px 7px 8px;border-bottom:1px solid var(--b);margin-bottom:5px;display:flex;align-items:center;justify-content:space-between}
+.qcard{display:flex;gap:7px;padding:6px 7px;border-radius:8px;cursor:pointer;transition:background .12s;margin-bottom:2px}
+.qcard:hover,.qcard.playing{background:rgba(255,255,255,.06)}
+.qcard.playing{border:1px solid rgba(255,61,90,.3)}
+.qcard-tb{width:96px;flex-shrink:0;aspect-ratio:16/9;border-radius:5px;overflow:hidden;background:#0a0a0a;position:relative}
+.qcard-tb video{width:100%;height:100%;object-fit:cover}
+.qcard-dur{position:absolute;bottom:3px;right:3px;background:rgba(0,0,0,.82);border-radius:3px;padding:1px 4px;font-size:9px;font-family:var(--mono);color:#fff}
+.qcard-title{font-size:11px;font-weight:600;color:var(--t1);line-height:1.4;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.qcard-ch{font-size:10px;color:var(--t3);margin-top:2px}
+
+/* ── UPLOAD PAGE ── */
+.zt-upload-wrap{padding:14px;overflow-y:auto;height:100%}
+.zt-uzone{border:2px dashed var(--bh);border-radius:12px;padding:32px 20px;text-align:center;cursor:pointer;transition:border-color .2s,background .2s;position:relative;background:rgba(255,255,255,.02);margin-bottom:12px}
+.zt-uzone:hover,.zt-uzone.drag{border-color:var(--red);background:rgba(255,61,90,.04)}
+.zt-uzone input[type=file]{position:absolute;inset:0;opacity:0;cursor:pointer}
+.zt-form{display:flex;flex-direction:column;gap:11px}
+.zfl{font-size:11.5px;font-weight:700;color:var(--t2);margin-bottom:4px;display:block}
+.zfi{width:100%;background:rgba(255,255,255,.06);border:1px solid var(--bh);border-radius:8px;color:var(--t1);padding:8px 11px;font-size:12.5px;outline:none;transition:border .15s}.zfi:focus{border-color:var(--red)}
+.zfta{resize:vertical;min-height:56px}
+.zfsel{appearance:none;cursor:pointer}.zfsel option{background:#1a1d28}
+.zfg2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.zf-cnt{font-size:10px;color:var(--t3);text-align:right;margin-top:2px}
+.tags-w{display:flex;flex-wrap:wrap;gap:4px;padding:6px 9px;background:rgba(255,255,255,.06);border:1px solid var(--bh);border-radius:8px;min-height:36px;transition:border .15s}.tags-w:focus-within{border-color:var(--red)}
+.tag-pill{display:flex;align-items:center;gap:3px;background:rgba(255,61,90,.12);border:1px solid rgba(255,61,90,.25);color:var(--red);border-radius:12px;padding:2px 8px;font-size:11px}
+.tag-pill .tx{cursor:pointer;opacity:.7;font-size:12px}.tag-pill .tx:hover{opacity:1}
+.tag-inp{background:transparent;border:none;outline:none;color:var(--t1);font-size:11.5px;font-family:var(--f);min-width:60px;flex:1}
+.zt-prog{height:4px;background:rgba(255,255,255,.07);border-radius:2px;overflow:hidden;margin-top:6px}
+.zt-prog-fill{height:100%;background:linear-gradient(90deg,var(--red),var(--red2));border-radius:2px;transition:width .3s;width:0}
+.zt-pub-btn{padding:10px 22px;border-radius:10px;border:none;font-size:13.5px;font-weight:800;background:linear-gradient(135deg,var(--red),var(--red2));color:#fff;box-shadow:0 4px 14px rgba(255,61,90,.4);transition:transform .14s,box-shadow .14s;cursor:pointer}
+.zt-pub-btn:hover{transform:translateY(-2px);box-shadow:0 7px 22px rgba(255,61,90,.55)}
+.zt-pub-btn:disabled{opacity:.5;transform:none;cursor:not-allowed}
+.zt-sec-btn{padding:8px 16px;border-radius:9px;border:1px solid var(--bh);background:transparent;color:var(--t1);font-size:12.5px;font-weight:600;cursor:pointer;transition:background .12s}.zt-sec-btn:hover{background:rgba(255,255,255,.08)}
+
+/* Thumbnail upload */
+.thumb-area{display:flex;gap:10px;flex-wrap:wrap}
+.thumb-opt{width:110px;aspect-ratio:16/9;border-radius:7px;background:var(--panel3);border:2px solid transparent;cursor:pointer;overflow:hidden;transition:border .15s;position:relative;display:flex;align-items:center;justify-content:center}
+.thumb-opt:hover,.thumb-opt.sel{border-color:var(--red)}
+.thumb-opt video,.thumb-opt img{width:100%;height:100%;object-fit:cover}
+.thumb-opt .tol{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:4px;font-size:10.5px;color:var(--t3)}
+.thumb-custom-btn{width:110px;aspect-ratio:16/9;border-radius:7px;border:2px dashed var(--bh);cursor:pointer;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:3px;font-size:10.5px;color:var(--t3);background:rgba(255,255,255,.02);transition:border-color .14s,color .14s;position:relative}
+.thumb-custom-btn:hover{border-color:var(--red);color:var(--red)}
+.thumb-custom-btn input{position:absolute;inset:0;opacity:0;cursor:pointer}
+
+/* Chapters input */
+.chaps-list{display:flex;flex-direction:column;gap:5px;margin-top:4px}
+.chap-row{display:flex;gap:6px;align-items:center}
+.chap-row .zfi{padding:5px 8px;font-size:11.5px}
+.chap-del{background:rgba(255,61,90,.12);border:1px solid rgba(255,61,90,.25);color:var(--red);border-radius:6px;padding:4px 8px;font-size:11px;cursor:pointer;transition:background .12s}.chap-del:hover{background:rgba(255,61,90,.25)}
+
+/* ── CHANNEL/PROFILE PAGE ── */
+.zt-profile{overflow-y:auto;padding:14px}
+.zt-ch-banner{height:100px;border-radius:12px 12px 0 0;margin:-14px -14px 0;position:relative;overflow:hidden}
+.zt-ch-banner-img{width:100%;height:100%;object-fit:cover}
+.zt-ch-header{padding:0 14px 14px;margin:0 -14px;background:rgba(0,0,0,.15);border-bottom:1px solid var(--b)}
+.zt-ch-ava-wrap{margin-top:-24px;margin-bottom:10px;display:flex;align-items:flex-end;gap:12px;justify-content:space-between}
+.zt-ch-ava{width:60px;height:60px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:24px;font-weight:900;color:#fff;border:3px solid var(--panel);box-shadow:0 4px 16px rgba(0,0,0,.5);flex-shrink:0}
+.zt-ch-name{font-size:18px;font-weight:800}
+.zt-ch-handle{font-size:11.5px;color:var(--t3);margin-top:1px}
+.zt-ch-bio{font-size:12px;color:var(--t2);margin-top:6px;line-height:1.6;max-width:500px}
+.zt-ch-stats{display:flex;gap:14px;margin-top:8px;flex-wrap:wrap}
+.zt-cstat{text-align:center}
+.zt-cstat .csn{font-size:16px;font-weight:800;color:var(--red)}.zt-cstat .csl{font-size:10px;color:var(--t3)}
+.zt-ch-links{display:flex;gap:8px;margin-top:8px;flex-wrap:wrap}
+.zt-ch-link{display:flex;align-items:center;gap:4px;font-size:11.5px;color:var(--blue);cursor:pointer;padding:3px 8px;border-radius:6px;background:rgba(79,142,247,.08);transition:background .12s}.zt-ch-link:hover{background:rgba(79,142,247,.15)}
+
+/* Tabs in channel page */
+.ztabs{display:flex;gap:0;border-bottom:1px solid var(--b);margin-bottom:14px}
+.ztab-btn{padding:8px 14px;font-size:12.5px;font-weight:600;cursor:pointer;color:var(--t2);border-bottom:2px solid transparent;transition:color .12s,border-color .12s;background:transparent;border-top:none;border-left:none;border-right:none}
+.ztab-btn:hover{color:var(--t1)}.ztab-btn.on{color:var(--t1);border-bottom-color:var(--red)}
+.ztab-content{display:none}.ztab-content.on{display:block}
+
+/* Community posts */
+.comm-post{background:var(--panel2);border:1px solid var(--b);border-radius:10px;padding:12px;margin-bottom:10px}
+.comm-post-hd{display:flex;align-items:center;gap:8px;margin-bottom:8px}
+.comm-post-body{font-size:12.5px;color:var(--t1);line-height:1.7;margin-bottom:8px}
+.comm-post-acts{display:flex;gap:10px;font-size:11.5px;color:var(--t3)}
+.comm-pa{cursor:pointer;display:flex;align-items:center;gap:4px;transition:color .12s}.comm-pa:hover{color:var(--t1)}.comm-pa.on{color:var(--red)}
+
+/* Community poll */
+.poll-options{display:flex;flex-direction:column;gap:5px;margin-bottom:8px}
+.poll-opt{padding:7px 12px;border-radius:7px;border:1px solid var(--bh);cursor:pointer;transition:all .12s;font-size:12px;position:relative;overflow:hidden}
+.poll-opt:hover{border-color:var(--red)}
+.poll-opt.voted{border-color:var(--red)}
+.poll-bar{position:absolute;left:0;top:0;bottom:0;background:rgba(255,61,90,.1);transition:width .3s}
+.poll-label{position:relative;display:flex;justify-content:space-between}
+
+/* Analytics */
+.zt-analytics{overflow-y:auto;padding:14px}
+.analytics-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:10px;margin-bottom:16px}
+.anal-card{background:var(--panel2);border:1px solid var(--b);border-radius:10px;padding:12px}
+.anal-lbl{font-size:10px;color:var(--t3);text-transform:uppercase;letter-spacing:.8px;margin-bottom:4px}
+.anal-val{font-size:22px;font-weight:800;font-family:var(--mono)}
+.anal-chg{font-size:10.5px;margin-top:2px}
+.anal-pos{color:var(--grn)}.anal-neg{color:var(--red)}
+.anal-bar{height:4px;background:rgba(255,255,255,.07);border-radius:2px;margin-top:7px}
+.anal-fill{height:100%;border-radius:2px;background:var(--red)}
+.anal-chart{background:var(--panel2);border:1px solid var(--b);border-radius:10px;padding:12px;margin-bottom:12px}
+.mini-chart{display:flex;align-items:flex-end;gap:3px;height:60px}
+.mc-bar{flex:1;border-radius:3px 3px 0 0;background:rgba(255,61,90,.5);transition:background .12s;cursor:pointer;min-width:4px}
+.mc-bar:hover{background:var(--red)}
+
+/* HISTORY PAGE */
+.hist-item{display:flex;gap:10px;padding:8px;border-radius:9px;cursor:pointer;transition:background .12s;margin-bottom:3px;position:relative}
+.hist-item:hover{background:rgba(255,255,255,.05)}
+.hist-item-tb{width:100px;flex-shrink:0;aspect-ratio:16/9;border-radius:6px;overflow:hidden;background:#000}
+.hist-item-tb video{width:100%;height:100%;object-fit:cover}
+.hist-del{position:absolute;top:8px;right:8px;background:rgba(255,61,90,.15);border:1px solid rgba(255,61,90,.3);border-radius:6px;padding:3px 7px;font-size:10.5px;color:var(--red);cursor:pointer;opacity:0;transition:opacity .12s}
+.hist-item:hover .hist-del{opacity:1}
+
+/* WATCH LATER / PLAYLIST */
+.pl-list{display:flex;flex-direction:column;gap:3px}
+.pl-item{display:flex;align-items:center;gap:10px;padding:7px 10px;border-radius:8px;cursor:pointer;transition:background .12s}
+.pl-item:hover{background:rgba(255,255,255,.05)}
+.pl-ico{width:40px;height:40px;border-radius:7px;background:var(--panel3);display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0}
+.pl-name{font-size:13px;font-weight:600}.pl-cnt{font-size:11px;color:var(--t3)}
+.pl-item-del{margin-left:auto;background:transparent;border:none;color:var(--t3);font-size:14px;cursor:pointer;padding:4px;border-radius:5px;opacity:0;transition:opacity .12s,color .12s}
+.pl-item:hover .pl-item-del{opacity:1}.pl-item-del:hover{color:var(--red)}
+
+/* SHORTS */
+.shorts-container{display:flex;flex-direction:column;align-items:center;gap:0;height:100%;overflow:hidden;position:relative}
+.shorts-item{width:100%;flex-shrink:0;position:relative;background:#000;display:flex;align-items:center;justify-content:center}
+.shorts-item video{height:100%;width:auto;max-width:100%;display:block;margin:auto}
+.shorts-sidebar{position:absolute;right:10px;bottom:80px;display:flex;flex-direction:column;gap:12px;align-items:center}
+.sh-act{display:flex;flex-direction:column;align-items:center;gap:2px;cursor:pointer}
+.sh-act .sh-ico{width:36px;height:36px;border-radius:50%;background:rgba(255,255,255,.1);display:flex;align-items:center;justify-content:center;font-size:16px;transition:background .12s}.sh-act .sh-ico:hover{background:rgba(255,255,255,.2)}
+.sh-act span{font-size:10px;color:rgba(255,255,255,.8)}
+.shorts-info{position:absolute;left:10px;bottom:80px;right:56px}
+.sh-title{font-size:13px;font-weight:700;color:#fff;text-shadow:0 1px 4px rgba(0,0,0,.8)}
+.sh-channel{font-size:11.5px;color:rgba(255,255,255,.8);margin-top:3px}
+.sh-nav{position:absolute;width:100%;display:flex;justify-content:space-between;top:50%;transform:translateY(-50%);padding:0 8px;pointer-events:none}
+.sh-nav-btn{width:32px;height:32px;border-radius:50%;background:rgba(0,0,0,.5);display:flex;align-items:center;justify-content:center;font-size:14px;cursor:pointer;pointer-events:all;color:#fff;transition:background .12s}.sh-nav-btn:hover{background:rgba(0,0,0,.75)}
+
+/* EDIT PROFILE MODAL */
+.ep-modal{position:absolute;inset:0;background:rgba(0,0,0,.7);backdrop-filter:blur(8px);z-index:100;display:none;align-items:flex-start;justify-content:center;padding:20px;overflow-y:auto}
+.ep-modal.open{display:flex}
+.ep-box{background:var(--panel2);border:1px solid var(--bh);border-radius:16px;padding:0;width:100%;max-width:480px;overflow:hidden;box-shadow:0 20px 60px rgba(0,0,0,.8);animation:mop .22s ease}
+@keyframes mop{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:translateY(0)}}
+.ep-header{padding:16px 20px;border-bottom:1px solid var(--b);display:flex;align-items:center;justify-content:space-between}
+.ep-header h3{font-size:15px;font-weight:800}
+.ep-body{padding:16px 20px;display:flex;flex-direction:column;gap:14px;overflow-y:auto;max-height:calc(100vh - 180px)}
+.ep-banner-edit{height:80px;border-radius:10px;position:relative;cursor:pointer;overflow:hidden;transition:filter .15s}
+.ep-banner-edit:hover{filter:brightness(1.15)}
+.ep-banner-edit .ep-banner-overlay{position:absolute;inset:0;background:rgba(0,0,0,.4);display:flex;align-items:center;justify-content:center;font-size:11px;color:#fff;opacity:0;transition:opacity .15s}
+.ep-banner-edit:hover .ep-banner-overlay{opacity:1}
+.ep-banner-edit input{position:absolute;inset:0;opacity:0;cursor:pointer}
+.ep-ava-edit-row{display:flex;align-items:center;gap:14px}
+.ep-ava-preview{width:56px;height:56px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:22px;font-weight:900;color:#fff;flex-shrink:0;transition:all .3s;border:3px solid var(--panel)}
+.ep-color-picks{display:flex;gap:7px;flex-wrap:wrap}
+.ep-cp{width:26px;height:26px;border-radius:50%;cursor:pointer;border:2px solid transparent;transition:transform .14s,border-color .14s}.ep-cp:hover{transform:scale(1.15)}.ep-cp.sel{border-color:#fff}
+.ep-emoji-grid{display:flex;flex-wrap:wrap;gap:5px}
+.ep-emoji{width:30px;height:30px;border-radius:7px;display:flex;align-items:center;justify-content:center;font-size:16px;cursor:pointer;border:2px solid transparent;transition:border-color .12s,background .12s;background:rgba(255,255,255,.04)}.ep-emoji:hover,.ep-emoji.sel{border-color:var(--red);background:rgba(255,61,90,.1)}
+.ep-footer{padding:12px 20px;border-top:1px solid var(--b);display:flex;gap:8px;justify-content:flex-end}
+
+/* SETUP MODAL */
+.zt-setup{position:absolute;inset:0;background:rgba(0,0,0,.72);backdrop-filter:blur(8px);z-index:200;display:none;align-items:center;justify-content:center}
+.zt-setup.open{display:flex}
+.zt-setup-box{background:var(--panel2);border:1px solid var(--bh);border-radius:16px;padding:24px;width:320px;box-shadow:0 20px 60px rgba(0,0,0,.85);animation:mop .22s ease}
+.zt-setup-box h3{font-size:17px;font-weight:800;margin-bottom:4px}
+.zt-setup-box p{font-size:12.5px;color:var(--t2);margin-bottom:16px;line-height:1.6}
+
+/* LIVE PAGE */
+.zt-live-wrap{display:flex;flex-direction:column;height:100%;background:#0a0a0a}
+.live-video{aspect-ratio:16/9;background:#111;position:relative;flex-shrink:0;display:flex;align-items:center;justify-content:center}
+.live-badge{position:absolute;top:10px;left:10px;background:#ff0000;border-radius:5px;padding:3px 8px;font-size:11px;font-weight:700;color:#fff;animation:pulse 1.5s infinite}
+.live-viewers{position:absolute;top:10px;right:10px;background:rgba(0,0,0,.7);border-radius:5px;padding:3px 8px;font-size:11px;color:#fff}
+.live-body{display:flex;flex:1;overflow:hidden;background:var(--panel)}
+.live-main{flex:1;padding:12px;overflow-y:auto}
+.live-chat{width:220px;flex-shrink:0;border-left:1px solid var(--b);display:flex;flex-direction:column}
+.live-chat-hd{padding:8px 10px;border-bottom:1px solid var(--b);font-size:12.5px;font-weight:700}
+.live-chat-msgs{flex:1;overflow-y:auto;padding:8px;display:flex;flex-direction:column;gap:5px}
+.live-chat-msg{font-size:11.5px;line-height:1.5}
+.lcm-name{font-weight:700;color:var(--blue)}
+.lcm-sc{color:var(--ylw);font-weight:700}
+.live-chat-inp{display:flex;gap:6px;padding:7px 8px;border-top:1px solid var(--b)}
+.live-chat-inp input{flex:1;background:rgba(255,255,255,.07);border:1px solid var(--b);border-radius:7px;color:var(--t1);font-size:11.5px;padding:5px 9px;outline:none;transition:border .14s}.live-chat-inp input:focus{border-color:var(--red)}
+.live-chat-inp button{background:var(--red);border:none;border-radius:7px;color:#fff;padding:5px 9px;font-size:11px;font-weight:700;cursor:pointer}
+
+/* SETTINGS PANEL inside ZennTube */
+.zt-settings{overflow-y:auto;padding:14px}
+.zt-setting-section{margin-bottom:16px}
+.zt-ss-title{font-size:13px;font-weight:700;margin-bottom:8px;color:var(--t1)}
+.zt-ss-row{display:flex;align-items:center;justify-content:space-between;padding:7px 0;border-bottom:1px solid var(--b)}.zt-ss-row:last-child{border-bottom:none}
+.zt-ss-lbl{font-size:12.5px;color:var(--t1)}.zt-ss-sub{font-size:11px;color:var(--t3);margin-top:1px}
+.ztog{width:38px;height:20px;border-radius:10px;background:var(--t3);position:relative;cursor:pointer;transition:background .2s;flex-shrink:0}
+.ztog.on{background:var(--red)}.ztog::after{content:'';position:absolute;top:2px;left:2px;width:16px;height:16px;border-radius:50%;background:#fff;transition:transform .2s;box-shadow:0 1px 3px rgba(0,0,0,.4)}.ztog.on::after{transform:translateX(18px)}
+
+/* MISC */
+.scrollable{overflow-y:auto}
+.zt-section-hd{font-size:14px;font-weight:700;margin-bottom:10px;display:flex;align-items:center;justify-content:space-between}
+.zt-section-hd a{font-size:11.5px;color:var(--red);cursor:pointer;font-weight:400}
+
+/* NOTIFICATION PANEL */
+.notif-panel{position:absolute;top:46px;right:0;width:280px;background:var(--panel2);border:1px solid var(--bh);border-radius:12px;box-shadow:0 16px 48px rgba(0,0,0,.8);z-index:50;padding:8px;display:none;max-height:380px;overflow-y:auto}
+.notif-panel.open{display:block}
+.notif-hd{font-size:12.5px;font-weight:700;padding:4px 8px 8px;border-bottom:1px solid var(--b);margin-bottom:4px}
+.notif-item{display:flex;gap:8px;padding:7px;border-radius:8px;cursor:pointer;transition:background .12s;font-size:11.5px}.notif-item:hover{background:rgba(255,255,255,.06)}
+.notif-ico{font-size:18px;flex-shrink:0;width:24px;text-align:center}
+.notif-text{color:var(--t2)}.notif-text b{color:var(--t1)}
+.notif-time{font-size:10px;color:var(--t3);margin-top:2px}
+
+/* TERMINAL */
+.term{background:#0c1117;height:100%;padding:13px;font-family:var(--mono);font-size:12.5px;color:#58e581;overflow-y:auto;line-height:1.75}
+.tp{color:var(--glow)}.tpa{color:var(--win)}.tc2{color:var(--t1)}.to{color:var(--t2)}.te{color:var(--ub)}
+.tinrow{display:flex;align-items:center;gap:5px;margin-top:2px}
+#tinput{background:transparent;border:none;outline:none;color:var(--t1);font-family:var(--mono);font-size:12.5px;flex:1;caret-color:#58e581}
+
+/* FILES */
+.fm{display:flex;height:100%}
+.fmsb{width:145px;flex-shrink:0;background:rgba(0,0,0,.2);border-right:1px solid var(--b);padding:8px 5px;overflow-y:auto}
+.fmsbt{font-size:9.5px;color:var(--t3);font-weight:700;text-transform:uppercase;letter-spacing:1px;padding:6px 8px 3px}
+.fmsbi{display:flex;align-items:center;gap:7px;padding:5px 8px;border-radius:7px;cursor:pointer;color:var(--t2);font-size:12px;transition:background .1s,color .1s}.fmsbi:hover,.fmsbi.on{background:rgba(124,106,255,.15);color:var(--t1)}
+.fmmain{flex:1;padding:12px;overflow-y:auto}
+.fmpath{font-size:12px;color:var(--t2);background:rgba(255,255,255,.05);border:1px solid var(--b);border-radius:6px;padding:3px 10px;margin-bottom:10px;display:inline-block}
+.fmgrid{display:grid;grid-template-columns:repeat(auto-fill,70px);gap:7px}
+.fmitem{display:flex;flex-direction:column;align-items:center;gap:4px;padding:8px 4px;border-radius:8px;cursor:pointer;transition:background .1s}.fmitem:hover{background:rgba(255,255,255,.07)}
+.fmitem .ico{font-size:28px}.fmitem span{font-size:10.5px;color:var(--t2);text-align:center;line-height:1.3;word-break:break-word}
+
+/* SETTINGS */
+.stlayout{display:flex;height:100%}
+.stnav{width:175px;background:rgba(0,0,0,.2);border-right:1px solid var(--b);padding:8px 6px;overflow-y:auto;flex-shrink:0}
+.stnavi{display:flex;align-items:center;gap:8px;padding:7px 10px;border-radius:8px;cursor:pointer;font-size:12.5px;color:var(--t2);transition:background .1s,color .1s}
+.stnavi:hover,.stnavi.on{background:rgba(124,106,255,.18);color:var(--t1)}.stnavi .si{font-size:14px;width:18px;text-align:center;flex-shrink:0}
+.stpanel{flex:1;padding:14px 16px;overflow-y:auto}
+.sth{font-size:17px;font-weight:700;margin-bottom:13px}
+.stcard{background:var(--glass);border:1px solid var(--b);border-radius:10px;padding:11px 13px;margin-bottom:10px}
+.strow{display:flex;align-items:center;justify-content:space-between;padding:6px 0;border-bottom:1px solid var(--b)}.strow:last-child{border-bottom:none}
+.stlbl{font-size:12.5px;color:var(--t1)}.stsub{font-size:10.5px;color:var(--t3);margin-top:1px}
+.tog{width:38px;height:20px;border-radius:10px;background:var(--t3);position:relative;cursor:pointer;transition:background .2s;flex-shrink:0}
+.tog.on{background:var(--zen)}.tog::after{content:'';position:absolute;top:2px;left:2px;width:16px;height:16px;border-radius:50%;background:#fff;transition:transform .2s;box-shadow:0 1px 3px rgba(0,0,0,.4)}.tog.on::after{transform:translateX(18px)}
+.stsl{width:100%;accent-color:var(--zen)}
+.stsel{background:rgba(255,255,255,.07);border:1px solid var(--b);border-radius:6px;color:var(--t1);padding:4px 9px;font-size:12px;font-family:var(--f);outline:none;cursor:pointer}.stsel option{background:#1a1d28}
+.stbtn{padding:6px 13px;border-radius:7px;border:1px solid var(--bh);background:rgba(255,255,255,.07);color:var(--t1);font-size:12px;cursor:pointer;font-family:var(--f);transition:background .12s}.stbtn:hover{background:rgba(255,255,255,.13)}
+.stbtn.pri{background:var(--zen);border-color:var(--zen);color:#fff}.stbtn.pri:hover{background:#9078ff}
+.stbtn.dng{background:rgba(255,61,90,.1);border-color:var(--red);color:var(--red)}.stbtn.dng:hover{background:rgba(255,61,90,.2)}
+.cpicks{display:flex;gap:7px;flex-wrap:wrap;padding:5px 0}
+.cpick{width:24px;height:24px;border-radius:50%;cursor:pointer;border:2px solid transparent;transition:transform .14s,border-color .14s}.cpick:hover{transform:scale(1.15)}.cpick.sel{border-color:#fff}
+.wgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:6px}
+.wopt{height:48px;border-radius:7px;cursor:pointer;border:2px solid transparent;transition:border-color .14s}.wopt:hover,.wopt.sel{border-color:var(--zen)}
+
+/* SYSMON */
+.sysmon{padding:12px;height:100%;overflow-y:auto}
+.smgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px}
+.smcard{background:var(--glass);border:1px solid var(--b);border-radius:10px;padding:11px}
+.smlbl{font-size:9.5px;color:var(--t3);text-transform:uppercase;letter-spacing:1px;margin-bottom:4px}
+.smval{font-size:22px;font-weight:700;font-family:var(--mono)}
+.smbar{height:4px;background:rgba(255,255,255,.07);border-radius:2px;margin-top:6px;overflow:hidden}
+.smfill{height:100%;border-radius:2px;transition:width 1s}
+.smtable{width:100%;border-collapse:collapse;font-size:11.5px}
+.smtable th{text-align:left;padding:5px 6px;color:var(--t3);font-weight:500;border-bottom:1px solid var(--b)}
+.smtable td{padding:5px 6px;color:var(--t2);border-bottom:1px solid rgba(255,255,255,.025)}.smtable tr:hover td{color:var(--t1)}
+
+/* ABOUT */
+.about{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:28px;text-align:center;height:100%}
+.alogo{font-size:54px;filter:drop-shadow(0 0 22px rgba(124,106,255,.6))}.aname{font-size:22px;font-weight:800;background:linear-gradient(135deg,var(--glow),var(--win));-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.aver{font-size:11px;color:var(--t3);font-family:var(--mono)}.achips{display:flex;gap:6px;flex-wrap:wrap;justify-content:center;margin-top:4px}
+.achip{padding:3px 9px;border-radius:16px;font-size:11px;font-weight:600;border:1px solid}
+
+::-webkit-scrollbar{width:4px;height:4px}::-webkit-scrollbar-track{background:transparent}::-webkit-scrollbar-thumb{background:rgba(255,255,255,.1);border-radius:2px}::-webkit-scrollbar-thumb:hover{background:rgba(255,255,255,.18)}
+</style>
+</head>
+<body>
+
+<!-- BOOT -->
+<div id="boot">
+  <div class="blog">⬡</div>
+  <div class="bname">Zenn OS 4.0</div>
+  <div class="bsub">macOS · Windows · Ubuntu · ZennTube Platform</div>
+  <div class="bprog"><div class="bpfill"></div></div>
+</div>
+
+<div id="wp"></div>
+
+<!-- TOPBAR -->
+<div id="topbar">
+  <div style="display:flex;align-items:center;gap:14px">
+    <span class="tbl" onclick="openW('about')">⬡ Zenn</span>
+    <div class="tbm">
+      <span onclick="openW('zenntube')">ZennTube</span>
+      <span onclick="openW('terminal')">Terminal</span>
+      <span onclick="openW('files')">Files</span>
+      <span onclick="openW('settings')">Pengaturan</span>
+    </div>
+  </div>
+  <div class="tbr">
+    <span onclick="showToast('WiFi','ZennNet 5GHz ✅','📶')">📶</span>
+    <span onclick="showToast('Baterai','98% Mengisi','🔋')">🔋</span>
+    <span onclick="toggleSp()">🔍</span>
+    <span class="tbtime" id="tbtm">--:--</span>
+  </div>
+</div>
+
+<!-- DESKTOP -->
+<div id="desk">
+  <div class="dico" ondblclick="openW('zenntube')"><div class="di" style="background:linear-gradient(135deg,#200008,#3d0012)">🎬</div><p>ZennTube</p></div>
+  <div class="dico" ondblclick="openW('terminal')"><div class="di" style="background:linear-gradient(135deg,#0d1117,#1a2030)">💻</div><p>Terminal</p></div>
+  <div class="dico" ondblclick="openW('files')"><div class="di" style="background:linear-gradient(135deg,#1565c0,#0d47a1)">📁</div><p>Files</p></div>
+  <div class="dico" ondblclick="openW('settings')"><div class="di" style="background:linear-gradient(135deg,#2a2a3a,#3a3a50)">⚙️</div><p>Settings</p></div>
+  <div class="dico" ondblclick="openW('sysmon')"><div class="di" style="background:linear-gradient(135deg,#0d2a0d,#1a4a1a)">📊</div><p>Monitor</p></div>
+  <div class="dico" ondblclick="openW('about')"><div class="di" style="background:linear-gradient(135deg,#2a1a4a,#3d2070)">⬡</div><p>About</p></div>
+</div>
+
+<!-- DOCK -->
+<div id="dock">
+  <div class="dd run" onclick="openW('zenntube')">🎬<div class="dtt">ZennTube</div></div>
+  <div class="dd" onclick="openW('terminal')">💻<div class="dtt">Terminal</div></div>
+  <div class="dd" onclick="openW('files')">📁<div class="dtt">Files</div></div>
+  <div class="dd" onclick="openW('settings')">⚙️<div class="dtt">Settings</div></div>
+  <div class="dd" onclick="openW('sysmon')">📊<div class="dtt">Monitor</div></div>
+  <div class="dsep"></div>
+  <div class="dd" onclick="toggleSp()">🔍<div class="dtt">Spotlight</div></div>
+  <div class="dd" onclick="openW('about')">⬡<div class="dtt">About</div></div>
+</div>
+
+<!-- TRAY -->
+<div id="tray">
+  <span class="tri" onclick="showToast('Bluetooth','Tidak ada perangkat','🔵')">🔵</span>
+  <span class="tri" onclick="showToast('Volume','75%','🔊')">🔊</span>
+  <div class="tclk"><span class="tt" id="traytm">--:--</span><span class="td" id="traydt">---</span></div>
+</div>
+
+<!-- SPOTLIGHT -->
+<div id="sp" onclick="closeSp(event)">
+  <div class="spbox" onclick="event.stopPropagation()">
+    <div class="spinr"><span class="spi">🔍</span><input id="spinput" placeholder="Cari aplikasi, video…" oninput="filterSp(this.value)" onkeydown="spKey(event)"></div>
+    <div class="spres" id="spres"></div>
+  </div>
+</div>
+
+<!-- CTX MENU -->
+<div id="ctx">
+  <div class="cxi" onclick="openW('zenntube')">🎬 <span>Buka ZennTube</span></div>
+  <div class="cxi" onclick="openW('terminal')">💻 <span>Terminal</span></div>
+  <div class="cxs"></div>
+  <div class="cxi" onclick="ctxWall()">🖼️ <span>Ganti Wallpaper</span></div>
+  <div class="cxi" onclick="openW('settings')">⚙️ <span>Pengaturan</span></div>
+  <div class="cxs"></div>
+  <div class="cxi" onclick="openW('about')">⬡ <span>Tentang Zenn OS</span></div>
+</div>
+
+<div id="toasts"></div>
+
+<script>
+// ══════════════════════════════════
+//  CLOCK
+// ══════════════════════════════════
+function clk(){var n=new Date(),t=n.toLocaleTimeString('id-ID',{hour:'2-digit',minute:'2-digit'}),d=n.toLocaleDateString('id-ID',{weekday:'short',day:'numeric',month:'short'});['tbtm','traytm'].forEach(function(i){var e=document.getElementById(i);if(e)e.textContent=t});var de=document.getElementById('traydt');if(de)de.textContent=d}
+clk();setInterval(clk,1000);
+
+// ══════════════════════════════════
+//  BOOT
+// ══════════════════════════════════
+setTimeout(function(){var b=document.getElementById('boot');b.classList.add('gone');setTimeout(function(){b.remove()},600);showToast('Zenn OS 4.0','ZennTube platform siap! 🎬','⬡');setTimeout(function(){openW('zenntube')},900)},2500);
+
+// ══════════════════════════════════
+//  WALLPAPERS
+// ══════════════════════════════════
+var walls=[
+  {l:'Zenn Dark',css:'radial-gradient(ellipse 80% 60% at 20% 30%,rgba(124,106,255,.2),transparent 60%),radial-gradient(ellipse 60% 70% at 80% 70%,rgba(0,120,212,.14),transparent 60%),linear-gradient(135deg,#07090f,#0d1320)'},
+  {l:'ZennTube Red',css:'radial-gradient(ellipse 80% 60% at 40% 40%,rgba(255,61,90,.18),transparent 60%),radial-gradient(ellipse 50% 50% at 80% 70%,rgba(255,107,53,.1),transparent 60%),linear-gradient(135deg,#100208,#1a050e)'},
+  {l:'Ocean',css:'radial-gradient(ellipse 80% 60% at 50% 50%,rgba(0,120,212,.22),transparent 60%),linear-gradient(135deg,#00060f,#001428)'},
+  {l:'Forest',css:'radial-gradient(ellipse 80% 60% at 30% 60%,rgba(34,197,94,.18),transparent 60%),linear-gradient(135deg,#020d06,#041a0c)'},
+  {l:'Sunset',css:'radial-gradient(ellipse 80% 60% at 70% 20%,rgba(233,84,32,.22),transparent 60%),linear-gradient(135deg,#0e0800,#1e1200)'},
+  {l:'Rose',css:'radial-gradient(ellipse 80% 60% at 60% 30%,rgba(255,120,150,.18),transparent 60%),linear-gradient(135deg,#120a0c,#1e1010)'},
+];
+var wIdx=1;
+function applyWall(i){wIdx=i;document.getElementById('wp').style.background=walls[i].css}
+applyWall(1);
+
+// ══════════════════════════════════
+//  WINDOW MANAGER
+// ══════════════════════════════════
+var wZ=400,wins={};
+var WD={
+  zenntube:{title:'ZennTube',w:1060,h:660,icon:'🎬',build:buildZT},
+  terminal:{title:'Terminal',w:640,h:400,icon:'💻',build:buildTerminal},
+  files:{title:'File Manager',w:700,h:460,icon:'📁',build:buildFiles},
+  settings:{title:'Pengaturan',w:720,h:520,icon:'⚙️',build:buildSettings},
+  sysmon:{title:'System Monitor',w:600,h:440,icon:'📊',build:buildSysmon},
+  about:{title:'Tentang Zenn OS',w:440,h:420,icon:'⬡',build:buildAbout},
+};
+function openW(id){
+  if(wins[id]){wins[id].classList.remove('minimized');focusW(wins[id]);return}
+  var d=WD[id];if(!d)return;
+  var w=document.createElement('div');w.className='win active';w.id='win-'+id;
+  var off=Object.keys(wins).length;
+  w.style.cssText='width:'+d.w+'px;height:'+d.h+'px;left:'+(50+off*14)+'px;top:'+(36+off*12)+'px;z-index:'+(++wZ);
+  w.innerHTML='<div class="wtb" onmousedown="drag(event,\''+id+'\')"><span class="wb wbc" onclick="closeW(\''+id+'\')"></span><span class="wb wbm" onclick="minW(\''+id+'\')"></span><span class="wb wbx" onclick="maxW(\''+id+'\')"></span><span class="wttl" id="wttl-'+id+'">'+d.icon+' '+d.title+'</span></div><div class="wcon" id="wc-'+id+'"></div><div class="wrz" onmousedown="rsz(event,\''+id+'\')"></div>';
+  document.body.appendChild(w);wins[id]=w;
+  document.getElementById('wc-'+id).innerHTML=d.build();
+  w.addEventListener('mousedown',function(){focusW(w)});
+  if(id==='sysmon')startMon();
+  if(id==='terminal')setTimeout(function(){var t=document.getElementById('tinput');if(t)t.focus()},60);
+  if(id==='zenntube')setTimeout(ztInit,80);
+  if(id==='files')setTimeout(function(){fmNav('Home')},60);
+}
+function focusW(w){document.querySelectorAll('.win').forEach(function(x){x.classList.remove('active')});w.style.zIndex=++wZ;w.classList.add('active')}
+function closeW(id){if(wins[id])wins[id].remove();delete wins[id];if(id==='sysmon')clearInterval(monTimer);if(id==='zenntube')clearInterval(ztChatTimer)}
+function minW(id){if(wins[id])wins[id].classList.add('minimized')}
+function maxW(id){var w=wins[id];if(!w)return;if(w.dataset.mx){w.style.cssText=w.dataset.ox;delete w.dataset.mx}else{w.dataset.ox=w.style.cssText;w.dataset.mx='1';w.style.left='0';w.style.top='28px';w.style.width='100%';w.style.height='calc(100vh - 100px)'}}
+var dg=null;
+function drag(e,id){if(e.target.classList.contains('wb'))return;var r=wins[id].getBoundingClientRect();dg={id:id,dx:e.clientX-r.left,dy:e.clientY-r.top};document.onmousemove=function(e2){if(!dg)return;wins[dg.id].style.left=(e2.clientX-dg.dx)+'px';wins[dg.id].style.top=Math.max(28,e2.clientY-dg.dy)+'px'};document.onmouseup=function(){dg=null;document.onmousemove=null}}
+var rg=null;
+function rsz(e,id){e.stopPropagation();var r=wins[id].getBoundingClientRect();rg={id:id,sx:e.clientX,sy:e.clientY,sw:r.width,sh:r.height};document.onmousemove=function(e2){if(!rg)return;wins[rg.id].style.width=Math.max(320,rg.sw+e2.clientX-rg.sx)+'px';wins[rg.id].style.height=Math.max(200,rg.sh+e2.clientY-rg.sy)+'px'};document.onmouseup=function(){rg=null;document.onmousemove=null}}
+
+// ══════════════════════════════════════════════════════
+//  ZENNTUBE PLATFORM
+// ══════════════════════════════════════════════════════
+var ZT_KEY='zenntube_v5';
+var ZT={
+  user:JSON.parse(localStorage.getItem('zt_profile')||'null'),
+  likes:JSON.parse(localStorage.getItem('zt_likes')||'[]'),
+  dislikes:JSON.parse(localStorage.getItem('zt_dislikes')||'[]'),
+  watchLater:JSON.parse(localStorage.getItem('zt_wl')||'[]'),
+  history:JSON.parse(localStorage.getItem('zt_hist')||'[]'),
+  subs:JSON.parse(localStorage.getItem('zt_subs')||'[]'),
+  playlists:JSON.parse(localStorage.getItem('zt_pl')||'[{"id":"wl","name":"Tonton Nanti","videos":[],"icon":"🕐"}]'),
+  settings:JSON.parse(localStorage.getItem('zt_settings')||'{"autoplay":true,"loop":false,"speed":1,"ambientMode":true,"notifications":true}'),
+  page:'home',currentId:null,filter:'Semua',uploadFile:null,uploadURL:null,tags:[],chapters:[],customThumb:null,shortsIdx:0,
+};
+var ztChatTimer=null;
+
+function ztSaveLocal(){localStorage.setItem('zt_profile',JSON.stringify(ZT.user));localStorage.setItem('zt_likes',JSON.stringify(ZT.likes));localStorage.setItem('zt_dislikes',JSON.stringify(ZT.dislikes));localStorage.setItem('zt_wl',JSON.stringify(ZT.watchLater));localStorage.setItem('zt_hist',JSON.stringify(ZT.history));localStorage.setItem('zt_subs',JSON.stringify(ZT.subs));localStorage.setItem('zt_pl',JSON.stringify(ZT.playlists));localStorage.setItem('zt_settings',JSON.stringify(ZT.settings))}
+
+async function ztLoad(){try{var r=await window.storage.get(ZT_KEY,true);return r?JSON.parse(r.value):[]}catch(e){return[]}}
+async function ztSave(v){try{await window.storage.set(ZT_KEY,JSON.stringify(v),true)}catch(e){console.warn('storage fail',e)}}
+
+// ── HELPERS ──
+function ztFV(n){n=n||0;if(n>=1e9)return(n/1e9).toFixed(1)+'M';if(n>=1e6)return(n/1e6).toFixed(1)+'Jt';if(n>=1e3)return(n/1e3).toFixed(1)+'Rb';return n+''}
+function ztFT(s){s=Math.floor(s||0);var h=Math.floor(s/3600),m=Math.floor((s%3600)/60),ss=s%60;return h>0?h+':'+String(m).padStart(2,'0')+':'+String(ss).padStart(2,'0'):m+':'+String(ss).padStart(2,'0')}
+function ztAgo(ts){var d=(Date.now()-ts)/1000;if(d<60)return'Baru saja';if(d<3600)return Math.floor(d/60)+' mnt lalu';if(d<86400)return Math.floor(d/3600)+' jam lalu';if(d<604800)return Math.floor(d/86400)+' hr lalu';if(d<2592000)return Math.floor(d/604800)+' mgg lalu';return Math.floor(d/2592000)+' bln lalu'}
+function ztIni(n){return(n||'?')[0].toUpperCase()}
+function catIco(c){return{Musik:'🎵',Gaming:'🎮',Vlog:'🎥',Tutorial:'📚',Olahraga:'⚽',Kuliner:'🍜',Teknologi:'💻',Hiburan:'🎭',Shorts:'📱',Live:'🔴'}[c]||'🎬'}
+function ztUserColor(n){var cols=['#ff3d5a','#7c6aff','#0078d4','#30d158','#f59e0b','#e95420','#4f8ef7','#22c55e'];var h=0;for(var i=0;i<(n||'?').length;i++)h=(h<<5)-h+(n||'?').charCodeAt(i);return cols[Math.abs(h)%cols.length]}
+function isMyVideo(v){return ZT.user&&v.channel===ZT.user.name}
+
+// ══════════════════════════════════
+//  BUILD ZENNTUBE HTML
+// ══════════════════════════════════
+function buildZT(){
+  var catNavs=['Musik','Gaming','Vlog','Tutorial','Teknologi','Hiburan','Kuliner','Olahraga'].map(function(c){
+    return '<div class="ztnav" onclick="ztFilterCat(\''+c+'\')"><span class="zni">'+catIco(c)+'</span>'+c+'</div>';
+  }).join('');
+  var avaStyle=ZT.user?(ZT.user.color||ztUserColor(ZT.user.name)):'linear-gradient(135deg,var(--zen),var(--win))';
+  var avaContent=ZT.user?(ZT.user.emoji||ztIni(ZT.user.name)):'?';
+  return '<div class="zt" id="zt-app">'
+    +'<div class="ztbar">'
+    +'<div class="ztlogo" onclick="ztNav(\'home\')"><div class="ztlogo-ico">Z</div><span class="ztlogo-txt">Zenn<span>Tube</span></span></div>'
+    +'<div class="ztsrch"><input id="zt-sq" placeholder="Cari video…" onkeydown="if(event.key===\'Enter\')ztSearch(this.value)"><button onclick="ztSearch(document.getElementById(\'zt-sq\').value)">🔍</button></div>'
+    +'<div style="margin-left:auto;display:flex;align-items:center;gap:6px">'
+    +'<button class="zt-upbtn" onclick="ztNav(\'upload\')">⬆ Upload</button>'
+    +'<div style="position:relative"><div onclick="document.getElementById(\'zt-notif\').classList.toggle(\'open\')" style="width:28px;height:28px;border-radius:50%;background:rgba(255,255,255,.07);border:1px solid var(--b);display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:14px">🔔</div>'
+    +'<div class="notif-panel" id="zt-notif"><div class="notif-hd">Notifikasi</div><div id="zt-notif-list"><div style="padding:12px;font-size:12px;color:var(--t3);text-align:center">Tidak ada notifikasi</div></div></div></div>'
+    +'<div class="zt-ava-btn" id="zt-top-ava" onclick="ztNav(\'profile\')" style="background:'+avaStyle+'">'+avaContent+'</div>'
+    +'</div></div>'
+    +'<div class="ztbody">'
+    +'<div class="ztsb">'
+    +'<div class="ztnav on" id="ztn-home" onclick="ztNav(\'home\')"><span class="zni">🏠</span>Beranda</div>'
+    +'<div class="ztnav" id="ztn-trending" onclick="ztNav(\'trending\')"><span class="zni">🔥</span>Trending</div>'
+    +'<div class="ztnav" id="ztn-shorts" onclick="ztNav(\'shorts\')"><span class="zni">📱</span>Shorts</div>'
+    +'<div class="ztnav" id="ztn-live" onclick="ztNav(\'live\')"><span class="zni">🔴</span>Live</div>'
+    +'<div class="ztnav" id="ztn-upload" onclick="ztNav(\'upload\')"><span class="zni">⬆️</span>Upload</div>'
+    +'<div class="zt-cat-lbl">Saya</div>'
+    +'<div class="ztnav" id="ztn-profile" onclick="ztNav(\'profile\')"><span class="zni">👤</span>Channel</div>'
+    +'<div class="ztnav" id="ztn-history" onclick="ztNav(\'history\')"><span class="zni">🕐</span>Riwayat</div>'
+    +'<div class="ztnav" id="ztn-watchlater" onclick="ztNav(\'watchlater\')"><span class="zni">⏰</span>Tonton Nanti</div>'
+    +'<div class="ztnav" id="ztn-analytics" onclick="ztNav(\'analytics\')"><span class="zni">📊</span>Analitik</div>'
+    +'<div class="ztnav" id="ztn-ztsettings" onclick="ztNav(\'ztsettings\')"><span class="zni">⚙️</span>Pengaturan</div>'
+    +'<div class="zt-cat-lbl">Kategori</div>'+catNavs
+    +'<div class="ztsb-footer"><div>📹 <span id="zt-stat">0</span> video</div><div style="color:rgba(255,61,90,.6);font-size:9px;margin-top:2px">ZennTube v3.0</div></div>'
+    +'</div>'
+    +'<div class="ztmain" id="zt-main"></div>'
+    +'</div>'
+    +'<div class="zt-setup" id="zt-setup">'
+    +'<div class="zt-setup-box"><h3>👋 Selamat Datang!</h3><p>Buat profil channelmu untuk mulai upload dan berinteraksi di ZennTube.</p>'
+    +'<div style="display:flex;align-items:center;gap:10px;margin-bottom:12px"><div class="zt-vid-chava" style="width:44px;height:44px;font-size:18px;font-weight:800;border-radius:50%;background:var(--red);flex-shrink:0" id="su-ava">?</div><input class="zfi" id="su-name" placeholder="Nama channel…" maxlength="40" oninput="suPreview()" style="flex:1"></div>'
+    +'<div style="display:flex;gap:8px;justify-content:flex-end"><button class="zt-sec-btn" onclick="ztCloseSetup()" style="font-size:12px">Lewati</button><button class="zt-pub-btn" style="padding:8px 18px;font-size:12.5px" onclick="ztCreateProfile()">🚀 Mulai</button></div>'
+    +'</div></div>'
+    +'<div class="ep-modal" id="ep-modal"><div class="ep-box"><div class="ep-header"><h3>✏️ Edit Profil Channel</h3><button style="background:rgba(255,255,255,.07);border:1px solid var(--b);border-radius:8px;padding:5px 10px;color:var(--t1);font-size:12px;cursor:pointer" onclick="closeEP()">✕ Tutup</button></div><div class="ep-body" id="ep-body"></div><div class="ep-footer"><button class="zt-sec-btn" onclick="closeEP()">Batal</button><button class="zt-pub-btn" style="padding:9px 20px;font-size:13px" onclick="saveEP()">💾 Simpan Profil</button></div></div></div>'
+    +'</div>';
+}
+
+function ztInit(){
+  ztUpdateAvatar();
+  if(!ZT.user){setTimeout(function(){var m=document.getElementById('zt-setup');if(m)m.classList.add('open')},300)}
+  ztRenderPage('home');
+  ztUpdateStat();
+}
+
+function ztUpdateAvatar(){
+  var e=document.getElementById('zt-top-ava');if(!e)return;
+  if(ZT.user){e.textContent=ZT.user.emoji||ztIni(ZT.user.name);e.style.background=ZT.user.color||ztUserColor(ZT.user.name);e.style.fontSize=ZT.user.emoji?'14px':'12px'}
+  else{e.textContent='?';e.style.background='linear-gradient(135deg,var(--zen),var(--win))'}
+}
+
+async function ztUpdateStat(){var v=await ztLoad();var e=document.getElementById('zt-stat');if(e)e.textContent=v.length}
+
+function suPreview(){var n=document.getElementById('su-name').value;var a=document.getElementById('su-ava');if(a)a.textContent=n?n[0].toUpperCase():'?'}
+function ztCloseSetup(){var m=document.getElementById('zt-setup');if(m)m.classList.remove('open')}
+function ztCreateProfile(){
+  var n=document.getElementById('su-name').value.trim();
+  if(!n){showToast('ZennTube','Nama channel tidak boleh kosong!','❌');return}
+  ZT.user={name:n,handle:'@'+n.toLowerCase().replace(/\s+/g,''),bio:'',color:ztUserColor(n),emoji:'',bannerColor:'linear-gradient(135deg,rgba(255,61,90,.3),rgba(79,142,247,.2))',links:[],joinDate:Date.now()};
+  ztSaveLocal();ztUpdateAvatar();ztCloseSetup();
+  showToast('ZennTube','Channel "'+n+'" berhasil dibuat! 🎉','✅','success');
+  ztRenderPage('profile');
+}
+
+function ztNav(page){
+  ZT.page=page;ZT.currentId=null;
+  document.querySelectorAll('.ztnav').forEach(function(n){n.classList.remove('on')});
+  var el=document.getElementById('ztn-'+page);if(el)el.classList.add('on');
+  var sq=document.getElementById('zt-sq');if(sq)sq.value='';
+  var notif=document.getElementById('zt-notif');if(notif)notif.classList.remove('open');
+  ztRenderPage(page);
+}
+
+function ztRenderPage(page){
+  if(page==='home')ztRenderHome();
+  else if(page==='trending')ztRenderTrending();
+  else if(page==='shorts')ztRenderShorts();
+  else if(page==='live')ztRenderLive();
+  else if(page==='upload')ztRenderUpload();
+  else if(page==='profile')ztRenderProfile();
+  else if(page==='history')ztRenderHistory();
+  else if(page==='watchlater')ztRenderWatchLater();
+  else if(page==='analytics')ztRenderAnalytics();
+  else if(page==='ztsettings')ztRenderZTSettings();
+}
+
+// ── VIDEO CARD ──
+function ztThumbHTML(v,cls,style){
+  cls=cls||'';style=style||'width:100%;height:100%;object-fit:cover';
+  if(v.thumbnail)return '<img src="'+v.thumbnail+'" style="'+style+'">';
+  return '<video src="'+v.url+'" muted preload="metadata" onloadedmetadata="this.currentTime=1" style="'+style+'"></video>';
+}
+
+function ztVCard(v){
+  var isMine=isMyVideo(v);
+  var isNew=(Date.now()-v.uploadedAt)<86400000;
+  var ava=v.userEmoji||ztIni(v.channel);
+  var avaColor=v.userColor||ztUserColor(v.channel);
+  var avaFontSize=v.userEmoji?'11px':'9px';
+  var shortsBadge=v.category==='Shorts'?'<span class="vc-shorts-badge">SHORTS</span>':'';
+  var mineLabel=isMine?'<span class="vc-badge b-mine">Saya</span>':(isNew?'<span class="vc-badge b-new">✨</span>':'');
+  var delBtn=isMine?'<div style="position:absolute;top:6px;right:6px;z-index:5;background:rgba(255,61,90,.85);border-radius:6px;padding:3px 7px;font-size:9.5px;color:#fff;font-weight:700;display:none" class="vc-del-btn" onclick="event.stopPropagation();ztDeleteConfirm(\''+v.id+'\')">🗑 Hapus</div>':'';
+  return '<div class="vc" id="vc-'+v.id+'" onclick="ztPlayVideo(\''+v.id+'\')" style="position:relative" onmouseover="var d=this.querySelector(\'.vc-del-btn\');if(d)d.style.display=\'block\'" onmouseout="var d=this.querySelector(\'.vc-del-btn\');if(d)d.style.display=\'none\'">'
+    +delBtn
+    +'<div class="vc-tb">'+ztThumbHTML(v)+shortsBadge+'<div class="vc-ov"><div class="vc-play">▶</div></div><span class="vc-dur">'+(v.duration||'—')+'</span></div>'
+    +'<div class="vc-info"><div class="vc-title">'+v.title+'</div>'
+    +'<div class="vc-meta"><div class="vc-ava" style="background:'+avaColor+';font-size:'+avaFontSize+'">'+ava+'</div>'
+    +'<div style="flex:1;min-width:0"><div style="font-size:11.5px;color:var(--t2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">'+(v.channel||'Anonim')+mineLabel+'</div>'
+    +'<div class="vc-stats">'+ztFV(v.views)+' · '+ztAgo(v.uploadedAt)+'</div></div></div></div>'
+    +'</div>';
+}
+
+function ztEmptyState(icon,title,msg,btn){
+  var b=btn?('<button class="ztbtn ztbtn-red" style="margin-top:8px" onclick="ztNav(\'upload\')">⬆ Upload Sekarang</button>'):'';
+  return '<div class="zt-empty"><div class="ei">'+icon+'</div><h3>'+title+'</h3><p>'+msg+'</p>'+b+'</div>';
+}
+
+function ztFilterTabs(active){
+  return ['Semua','Musik','Gaming','Vlog','Tutorial','Teknologi','Hiburan','Olahraga'].map(function(c){
+    return '<div class="ztf'+(c===active?' on':'')+'" onclick="ztRenderHome(\''+c+'\')">'+c+'</div>';
+  }).join('');
+}
+
+// ── HOME ──
+async function ztRenderHome(filter){
+  filter=filter||'Semua';ZT.filter=filter;
+  var m=document.getElementById('zt-main');if(!m)return;
+  m.innerHTML='<div class="zt-hero"><span class="zt-hero-ico">🎬</span><h1>Selamat Datang di <span>ZennTube</span></h1><p>Upload & tonton video bersama komunitas Zenn OS!</p><div class="zt-hero-btns"><button class="ztbtn ztbtn-red" onclick="ztNav(\'upload\')">⬆ Upload Video</button><button class="ztbtn ztbtn-ghost" onclick="ztNav(\'profile\')">👤 Channel Saya</button></div></div>'
+    +'<div class="zt-ftabs">'+ztFilterTabs(filter)+'</div>'
+    +'<div class="zt-section-hd" style="margin-bottom:8px"><span>'+(filter==='Semua'?'🎬 Semua Video':catIco(filter)+' '+filter)+'</span><span id="zt-home-cnt" style="font-size:11px;color:var(--t3)"></span></div>'
+    +'<div id="zt-home-grid"><div class="zt-grid"><div class="skel" style="height:200px;border-radius:10px"></div><div class="skel" style="height:200px;border-radius:10px"></div><div class="skel" style="height:200px;border-radius:10px"></div></div></div>';
+  var videos=await ztLoad();
+  var filtered=filter==='Semua'?videos.filter(function(v){return v.category!=='Shorts'}):videos.filter(function(v){return v.category===filter});
+  var sorted=filtered.slice().sort(function(a,b){return b.uploadedAt-a.uploadedAt});
+  var cnt=document.getElementById('zt-home-cnt');if(cnt)cnt.textContent=sorted.length+' video';
+  var grid=document.getElementById('zt-home-grid');
+  if(!grid)return;
+  if(sorted.length)grid.innerHTML='<div class="zt-grid">'+sorted.map(ztVCard).join('')+'</div>';
+  else grid.innerHTML='<div class="zt-grid">'+ztEmptyState('🎬','Belum Ada Video','Jadilah yang pertama! Upload video dan tampil di sini.',true)+'</div>';
+}
+
+// ── TRENDING ──
+async function ztRenderTrending(){
+  var m=document.getElementById('zt-main');if(!m)return;
+  var videos=await ztLoad();
+  var sorted=videos.slice().sort(function(a,b){return(b.views||0)-(a.views||0)});
+  m.innerHTML='<div class="zt-section-hd"><span>🔥 Trending</span></div><div class="zt-grid">'+(sorted.length?sorted.map(ztVCard).join(''):ztEmptyState('🔥','Belum Ada Video Trending','Upload video dan raih tayangan terbanyak!',true))+'</div>';
+}
+
+// ── SHORTS ──
+async function ztRenderShorts(){
+  var m=document.getElementById('zt-main');if(!m)return;
+  var videos=await ztLoad();
+  var shorts=videos.filter(function(v){return v.category==='Shorts'||v.isShorts});
+  if(!shorts.length){m.innerHTML='<div style="height:100%;display:flex;align-items:center;justify-content:center"><div class="zt-empty"><div class="ei">📱</div><h3>Belum Ada Shorts</h3><p>Upload video vertikal pendek sebagai Shorts!</p><button class="ztbtn ztbtn-red" style="margin-top:8px" onclick="ztNav(\'upload\')">⬆ Upload Shorts</button></div></div>';return}
+  ZT.shortsIdx=0;window._ztShorts=shorts;
+  function renderShort(idx){
+    var v=shorts[idx];
+    return '<div style="height:100%;display:flex;background:#000;position:relative">'
+      +'<video src="'+v.url+'" autoplay loop style="height:100%;width:auto;max-width:100%;margin:auto;display:block;background:#000"></video>'
+      +'<div style="position:absolute;right:10px;bottom:80px;display:flex;flex-direction:column;gap:12px;align-items:center">'
+      +'<div style="display:flex;flex-direction:column;align-items:center;gap:2px;cursor:pointer" onclick="ztToggleLike(\''+v.id+'\')"><div style="width:36px;height:36px;border-radius:50%;background:rgba(255,255,255,.1);display:flex;align-items:center;justify-content:center;font-size:16px">'+(ZT.likes.includes(v.id)?'❤️':'🤍')+'</div><span style="font-size:10px;color:#fff">'+ztFV(v.likes||0)+'</span></div>'
+      +'<div style="display:flex;flex-direction:column;align-items:center;gap:2px;cursor:pointer" onclick="showToast(\'Shorts\',\'Dibagikan!\',\'🔗\')"><div style="width:36px;height:36px;border-radius:50%;background:rgba(255,255,255,.1);display:flex;align-items:center;justify-content:center;font-size:16px">↗️</div><span style="font-size:10px;color:#fff">Bagikan</span></div>'
+      +'</div>'
+      +'<div style="position:absolute;left:10px;bottom:80px;right:56px"><div style="font-size:13px;font-weight:700;color:#fff;text-shadow:0 1px 4px rgba(0,0,0,.8)">'+v.title+'</div><div style="font-size:11.5px;color:rgba(255,255,255,.8);margin-top:3px">@'+(v.channel||'anonim')+' · '+ztFV(v.views||0)+' tayangan</div></div>'
+      +'<div style="position:absolute;top:50%;transform:translateY(-50%);width:100%;display:flex;justify-content:space-between;padding:0 8px">'
+      +(idx>0?'<button onclick="window._ztShortsNav(-1)" style="width:32px;height:32px;border-radius:50%;background:rgba(0,0,0,.5);border:none;color:#fff;font-size:14px;cursor:pointer">↑</button>':'<span></span>')
+      +(idx<shorts.length-1?'<button onclick="window._ztShortsNav(1)" style="width:32px;height:32px;border-radius:50%;background:rgba(0,0,0,.5);border:none;color:#fff;font-size:14px;cursor:pointer">↓</button>':'<span></span>')
+      +'</div>'
+      +'<div style="position:absolute;top:10px;right:10px;background:rgba(0,0,0,.6);border-radius:5px;padding:3px 8px;font-size:10.5px;color:#fff">'+(idx+1)+'/'+shorts.length+'</div>'
+      +'</div>';
+  }
+  m.style.padding='0';m.innerHTML=renderShort(0);
+  window._ztShortsNav=function(dir){ZT.shortsIdx=Math.max(0,Math.min(shorts.length-1,ZT.shortsIdx+dir));m.innerHTML=renderShort(ZT.shortsIdx)};
+}
+
+// ── LIVE ──
+function ztRenderLive(){
+  var m=document.getElementById('zt-main');if(!m)return;
+  clearInterval(ztChatTimer);
+  var initChat='<div class="live-chat-msg"><span class="lcm-name">ZennUser01:</span> <span>Halo semua! 👋</span></div>'
+    +'<div class="live-chat-msg"><span class="lcm-name">GamingPro:</span> <span>Mantap streamnya!</span></div>'
+    +'<div class="live-chat-msg"><span class="lcm-sc">💛 SUPER CHAT</span> <span class="lcm-name">SuperFan:</span> <span>SUPER CHAT 50K! Keep it up!</span></div>'
+    +'<div class="live-chat-msg"><span class="lcm-name">newbie123:</span> <span>baru join nih</span></div>';
+  var pollHTML='<div class="poll-opt" onclick="votePoll(this,0)" id="poll-0"><div class="poll-bar" id="pb-0" style="width:45%"></div><div class="poll-label"><span>Lagu A</span><span>45%</span></div></div>'
+    +'<div class="poll-opt" onclick="votePoll(this,1)" id="poll-1"><div class="poll-bar" id="pb-1" style="width:35%"></div><div class="poll-label"><span>Lagu B</span><span>35%</span></div></div>'
+    +'<div class="poll-opt" onclick="votePoll(this,2)" id="poll-2"><div class="poll-bar" id="pb-2" style="width:20%"></div><div class="poll-label"><span>Lagu C</span><span>20%</span></div></div>';
+  m.style.padding='0';
+  m.innerHTML='<div class="zt-live-wrap">'
+    +'<div class="live-video"><div style="font-size:60px">📺</div><div style="color:rgba(255,255,255,.5);font-size:14px;margin-top:8px">Simulasi Live Stream</div><div class="live-badge">🔴 LIVE</div><div class="live-viewers" id="live-viewers">👁 1,234 penonton</div></div>'
+    +'<div class="live-body"><div class="live-main">'
+    +'<div style="font-size:16px;font-weight:800;margin-bottom:6px">🔴 Live Stream Demo</div>'
+    +'<div style="font-size:12.5px;color:var(--t2);margin-bottom:12px">Simulasi live streaming ZennTube.</div>'
+    +'<div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px">'
+    +'<div class="ztact">👍 <span id="live-likes">4.5K</span> Suka</div>'
+    +'<div class="ztact" onclick="showToast(\'Live\',\'Super Chat terkirim! 💛\',\'💛\')">💛 Super Chat</div>'
+    +'<div class="ztact" onclick="showToast(\'Live\',\'Dibagikan!\',\'🔗\')">🔗 Bagikan</div>'
+    +'</div>'
+    +'<div style="background:var(--panel2);border:1px solid var(--b);border-radius:10px;padding:12px">'
+    +'<div style="font-size:13px;font-weight:700;margin-bottom:8px">📊 Polling Live</div>'+pollHTML
+    +'</div></div>'
+    +'<div class="live-chat"><div class="live-chat-hd">💬 Live Chat</div>'
+    +'<div class="live-chat-msgs" id="live-chat-msgs">'+initChat+'</div>'
+    +'<div class="live-chat-inp"><input id="live-chat-input" placeholder="Tulis pesan…" onkeydown="if(event.key===\'Enter\')sendLiveChat()"><button onclick="sendLiveChat()">➤</button></div>'
+    +'</div></div></div>';
+  var autoMsgs=['Keren banget!','Lanjut stream!','❤️❤️❤️','Mantap!','seru!','Subscribe dulu!'];
+  var autoNames=['viewer1','fans2','newbie','subscriber','zennfan','tubehead'];
+  var vi=1234;
+  ztChatTimer=setInterval(function(){
+    var cb=document.getElementById('live-chat-msgs');if(!cb)return clearInterval(ztChatTimer);
+    var div=document.createElement('div');div.className='live-chat-msg';
+    div.innerHTML='<span class="lcm-name">'+autoNames[Math.floor(Math.random()*autoNames.length)]+':</span> <span>'+autoMsgs[Math.floor(Math.random()*autoMsgs.length)]+'</span>';
+    cb.appendChild(div);cb.scrollTop=9999;
+    vi+=Math.floor(Math.random()*5-1);
+    var ve=document.getElementById('live-viewers');if(ve)ve.textContent='👁 '+vi.toLocaleString('id')+' penonton';
+  },2000);
+}
+
+function sendLiveChat(){
+  var inp=document.getElementById('live-chat-input');if(!inp||!inp.value.trim())return;
+  var cb=document.getElementById('live-chat-msgs');if(!cb)return;
+  var div=document.createElement('div');div.className='live-chat-msg';
+  var name=ZT.user?ZT.user.name:'Saya';
+  div.innerHTML='<span class="lcm-name" style="color:var(--red)">'+name+':</span> <span>'+inp.value+'</span>';
+  cb.appendChild(div);cb.scrollTop=9999;inp.value='';
+}
+function votePoll(el,idx){document.querySelectorAll('.poll-opt').forEach(function(o){o.classList.remove('voted')});el.classList.add('voted');showToast('Polling','Vote terkirim!','✅','success')}
+
+// ── PLAY VIDEO ──
+async function ztPlayVideo(id){
+  var videos=await ztLoad();
+  var v=videos.find(function(x){return x.id===id});
+  if(!v){showToast('ZennTube','Video tidak ditemukan','❌');return}
+  ZT.currentId=id;ZT.page='player';
+  document.querySelectorAll('.ztnav').forEach(function(n){n.classList.remove('on')});
+  clearInterval(ztChatTimer);
+  ZT.history=ZT.history.filter(function(x){return x!==id});ZT.history.unshift(id);if(ZT.history.length>100)ZT.history=ZT.history.slice(0,100);ztSaveLocal();
+  v.views=(v.views||0)+1;await ztSave(videos);
+  var m=document.getElementById('zt-main');if(!m)return;
+  var others=videos.filter(function(x){return x.id!==id}).sort(function(a,b){return b.uploadedAt-a.uploadedAt}).slice(0,15);
+  var isLiked=ZT.likes.includes(id);
+  var isDisliked=ZT.dislikes.includes(id);
+  var isSubbed=ZT.subs.includes(v.channel);
+  var isInWL=ZT.watchLater.includes(id);
+  var isMine=isMyVideo(v);
+  var avaColor=v.userColor||ztUserColor(v.channel);
+  var avaContent=v.userEmoji||ztIni(v.channel);
+  var userAvaColor=ZT.user?ztUserColor(ZT.user.name):'var(--zen)';
+  var userAvaContent=ZT.user?(ZT.user.emoji||ztIni(ZT.user.name)):'?';
+
+  // Speed options
+  var speedOpts=[0.25,0.5,0.75,1,1.25,1.5,1.75,2].map(function(s){
+    return '<option value="'+s+'"'+(s==ZT.settings.speed?' selected':'')+'>'+s+'x</option>';
+  }).join('');
+
+  // Queue
+  var queueHTML=others.length?others.map(function(q){
+    return '<div class="qcard'+(q.id===id?' playing':'')+'" onclick="ztPlayVideo(\''+q.id+'\')">'
+      +'<div class="qcard-tb">'+ztThumbHTML(q)+'<span class="qcard-dur">'+(q.duration||'—')+'</span></div>'
+      +'<div><div class="qcard-title">'+q.title+'</div><div class="qcard-ch">'+(q.channel||'Anonim')+' · '+ztFV(q.views||0)+'</div></div>'
+      +'</div>';
+  }).join(''):'<div style="padding:16px;color:var(--t3);font-size:11.5px;text-align:center">Tidak ada video lain</div>';
+
+  // Tags in desc
+  var tagsHTML='';
+  if(v.tags&&v.tags.length)tagsHTML='<br>Tags: '+v.tags.map(function(t){return'<span style="color:var(--blue);cursor:pointer" onclick="ztSearch(\''+t+'\')">#'+t+'</span>';}).join(' ');
+
+  // Chapters in desc
+  var chapDescHTML='';
+  if(v.chapters&&v.chapters.length)chapDescHTML='<br><br>📋 Chapters: '+v.chapters.map(function(c){return'<span style="color:var(--blue);cursor:pointer" onclick="ztSeekTo('+c.sec+')">'+ztFT(c.sec)+' '+c.title+'</span>';}).join(' · ');
+
+  // Chapters widget
+  var chapWidget='';
+  if(v.chapters&&v.chapters.length){
+    chapWidget='<div><div style="font-size:13px;font-weight:700;margin-bottom:6px">📋 Chapters</div><div class="zt-chapters">'
+      +v.chapters.map(function(c,i){return'<div class="zt-chap" id="chap-'+i+'" onclick="ztSeekTo('+c.sec+')"><span class="zt-chap-ts">'+ztFT(c.sec)+'</span><span>'+c.title+'</span></div>';}).join('')
+      +'</div></div>';
+  }
+
+  var ambientBar=ZT.settings.ambientMode?'<div style="height:3px;width:100%;background:linear-gradient(90deg,'+avaColor+',var(--red));border-radius:0 0 4px 4px;opacity:.7"></div>':'';
+  var deleteBtn=isMine?'<div class="ztact" style="color:var(--red);border-color:var(--red)" onclick="ztDeleteConfirm(\''+id+'\')">🗑 Hapus</div>':'';
+  var mineLabel=isMine?'<span class="vc-badge b-mine" style="margin-left:4px">Saya</span>':'';
+  var cmtPlaceholder=ZT.user?'Tambah komentar…':'Login untuk berkomentar…';
+  var cmtDisabled=ZT.user?'':'disabled';
+
+  m.style.padding='0';
+  m.innerHTML='<div class="ztplayer">'
+    +'<div class="ztplayer-back" onclick="ztNav(\'home\')">← Beranda</div>'
+    +'<div class="ztplayer-body"><div class="ztplayer-main">'
+    +'<div class="zt-vid-shell" id="zvs">'
+    +'<video id="zt-vid" src="'+v.url+'" style="width:100%;max-height:420px;background:#000;display:block" onended="ztVideoEnded()" ontimeupdate="ztUpdateProgress()" onloadedmetadata="ztVideoMeta()"></video>'
+    +'<div class="zt-controls">'
+    +'<div class="zt-progress" id="zt-prog-bar" onclick="ztSeek(event)"><div class="zt-progress-buf" id="zt-prog-buf" style="width:70%"></div><div class="zt-progress-fill" id="zt-prog-fill" style="width:0%"></div></div>'
+    +'<div class="zt-ctrlrow">'
+    +'<button class="zt-cb" onclick="ztTogglePlay()" id="zt-playbtn">▶</button>'
+    +'<button class="zt-cb" onclick="ztSkip(-10)">⏮</button>'
+    +'<button class="zt-cb" onclick="ztSkip(10)">⏭</button>'
+    +'<div class="zt-vol"><button class="zt-cb" onclick="ztToggleMute()" id="zt-volbtn">🔊</button><input type="range" min="0" max="1" step="0.05" value="1" oninput="ztSetVol(this.value)" style="width:55px;accent-color:var(--red);cursor:pointer"></div>'
+    +'<span class="zt-ctime" id="zt-ctime">0:00 / 0:00</span>'
+    +'<div class="zt-cright"><select class="zt-speed-sel" onchange="ztSetSpeed(this.value)">'+speedOpts+'</select>'
+    +'<button class="zt-cb" onclick="ztToggleLoop()" id="zt-loopbtn" style="font-size:11px">'+(ZT.settings.loop?'🔁':'↩')+'</button>'
+    +'<button class="zt-cb" onclick="ztPiP()">⧉</button>'
+    +'<button class="zt-cb" onclick="ztTheater()">▬</button>'
+    +'<button class="zt-cb" onclick="ztFullscreen()">⛶</button>'
+    +'</div></div></div></div>'
+    +ambientBar
+    +'<div class="zt-pip-bar" id="zt-pip-bar" style="display:none">🎬 PiP Mode aktif</div>'
+    +'<div class="zt-vid-title">'+v.title+'</div>'
+    +'<div class="zt-vid-metarow"><div class="zt-vid-chinfo">'
+    +'<div class="zt-vid-chava" style="background:'+avaColor+'">'+avaContent+'</div>'
+    +'<div><div class="zt-vid-chname">'+(v.channel||'Anonim')+mineLabel+'</div><div class="zt-vid-chsub">'+ztFV(v.views)+' tayangan · '+ztAgo(v.uploadedAt)+'</div></div>'
+    +'<button class="sub-btn'+(isSubbed?' subbed':'')+'" id="sub-btn" onclick="ztToggleSub(\''+v.channel+'\')">'+(isSubbed?'✓ Berlangganan':'+ Subscribe')+'</button>'
+    +'</div>'
+    +'<div class="zt-vid-acts">'
+    +'<div class="ztact'+(isLiked?' on':'')+'" id="like-btn" onclick="ztToggleLike(\''+id+'\')">👍 <span id="like-n">'+ztFV(v.likes||0)+'</span></div>'
+    +'<div class="ztact'+(isDisliked?' on':'')+'">👎 '+ztFV(v.dislikes||0)+'</div>'
+    +'<div class="ztact'+(isInWL?' on':'')+'" id="wl-btn" onclick="ztToggleWL(\''+id+'\')">'+(isInWL?'🕐 Tersimpan':'🕐 Tonton Nanti')+'</div>'
+    +'<div class="ztact" onclick="ztAddToPlaylist(\''+id+'\')">📑 Simpan</div>'
+    +'<div class="ztact" onclick="showToast(\'ZennTube\',\'Link disalin!\',\'🔗\')">🔗 Bagikan</div>'
+    +'<div class="ztact" onclick="ztDownload(\''+id+'\')">⬇ Download</div>'
+    +deleteBtn
+    +'</div></div>'
+    +'<div class="zt-desc-box" onclick="this.querySelector(\'.zt-desc-body\').classList.toggle(\'open\')">'
+    +'<div class="zt-desc-stats">'+catIco(v.category)+' '+v.category+' · '+ztFV(v.views)+' tayangan · '+ztAgo(v.uploadedAt)+'</div>'
+    +'<div class="zt-desc-body">'+(v.description||'Tidak ada deskripsi.')+tagsHTML+chapDescHTML+'</div>'
+    +'<div class="zt-desc-more">Tampilkan lebih ▼</div></div>'
+    +chapWidget
+    +'<div class="zt-comments"><div class="cmt-hd">💬 Komentar <span id="cmt-cnt" style="color:var(--t3);font-size:12px;font-weight:400">('+(v.comments||[]).length+')</span></div>'
+    +'<div class="cmt-form">'
+    +'<div class="zt-vid-chava" style="width:28px;height:28px;background:'+userAvaColor+';font-size:10px;font-weight:800;border-radius:50%">'+userAvaContent+'</div>'
+    +'<div style="flex:1"><input class="cmt-inp" id="cmt-input" placeholder="'+cmtPlaceholder+'" '+cmtDisabled+' onkeydown="if(event.key===\'Enter\')ztAddComment(\''+id+'\')">'
+    +'<div style="display:flex;justify-content:flex-end;gap:6px;margin-top:6px">'
+    +'<button class="zt-sec-btn" style="font-size:11px;padding:4px 10px" onclick="document.getElementById(\'cmt-input\').value=\'\'">Batal</button>'
+    +'<button class="ztbtn ztbtn-red ztbtn-sm" onclick="ztAddComment(\''+id+'\')">Kirim</button>'
+    +'</div></div></div>'
+    +'<div id="cmt-list">'+ztRenderComments(v.comments||[],id)+'</div>'
+    +'</div></div>'
+    +'<div class="zt-queue"><div class="zt-queue-hd"><span>📋 Selanjutnya</span><label style="display:flex;align-items:center;gap:4px;font-size:10.5px;font-weight:400;color:var(--t2);cursor:pointer"><input type="checkbox" '+(ZT.settings.autoplay?'checked':'')+' onchange="ZT.settings.autoplay=this.checked;ztSaveLocal()"> Autoplay</label></div>'
+    +queueHTML
+    +'</div></div></div>';
+
+  var wt=document.getElementById('wttl-zenntube');if(wt)wt.textContent='🎬 '+v.title.substring(0,35);
+  var vid=document.getElementById('zt-vid');if(vid)vid.play().catch(function(){});
+}
+
+function ztRenderComments(comments,vidId){
+  if(!comments.length)return'<div style="padding:16px 0;color:var(--t3);font-size:12px;text-align:center">Belum ada komentar. Jadilah yang pertama!</div>';
+  return comments.map(function(c,i){
+    var repliesHTML=(c.replies||[]).map(function(r){
+      return '<div class="cmt-item" style="margin-top:6px">'
+        +'<div class="zt-vid-chava" style="width:22px;height:22px;background:'+ztUserColor(r.user)+';font-size:8px;border-radius:50%;flex-shrink:0;font-weight:800">'+(r.emoji||ztIni(r.user))+'</div>'
+        +'<div class="cmt-body"><div><span class="cmt-name" style="font-size:11px">'+r.user+'</span><span class="cmt-time">'+ztAgo(r.ts)+'</span></div>'
+        +'<div class="cmt-text">'+r.text+'</div></div></div>';
+    }).join('');
+    return '<div class="cmt-item" id="cmt-'+i+'">'
+      +'<div class="zt-vid-chava" style="width:28px;height:28px;background:'+ztUserColor(c.user)+';font-size:10px;border-radius:50%;flex-shrink:0;font-weight:800">'+(c.emoji||ztIni(c.user))+'</div>'
+      +'<div class="cmt-body"><div><span class="cmt-name">'+c.user+'</span><span class="cmt-time">'+ztAgo(c.ts)+'</span></div>'
+      +'<div class="cmt-text">'+c.text+'</div>'
+      +'<div class="cmt-acts">'
+      +'<span class="cmt-act" onclick="ztLikeCmt(\''+vidId+'\','+i+')">👍 '+(c.likes||0)+'</span>'
+      +'<span class="cmt-act" onclick="ztShowReplyForm(\''+vidId+'\','+i+')">↩ Balas</span>'
+      +'<span class="cmt-act">'+((c.replies||[]).length>0?(c.replies||[]).length+' balasan':'')+'</span>'
+      +'</div>'
+      +'<div id="replies-'+i+'">'+repliesHTML+'</div>'
+      +'</div></div>';
+  }).join('');
+}
+
+async function ztAddComment(vidId){
+  if(!ZT.user){showToast('ZennTube','Login dulu untuk berkomentar!','ℹ️');return}
+  var inp=document.getElementById('cmt-input');var text=inp?inp.value.trim():'';if(!text)return;
+  var videos=await ztLoad();var v=videos.find(function(x){return x.id===vidId});if(!v)return;
+  if(!v.comments)v.comments=[];
+  v.comments.unshift({user:ZT.user.name,emoji:ZT.user.emoji||'',text:text,ts:Date.now(),likes:0,replies:[]});
+  await ztSave(videos);if(inp)inp.value='';
+  var list=document.getElementById('cmt-list');if(list)list.innerHTML=ztRenderComments(v.comments,vidId);
+  var cnt=document.getElementById('cmt-cnt');if(cnt)cnt.textContent='('+v.comments.length+')';
+  showToast('ZennTube','Komentar ditambahkan!','💬','success');
+}
+
+function ztShowReplyForm(vidId,cmtIdx){
+  var existing=document.getElementById('reply-form-'+cmtIdx);
+  if(existing){existing.remove();return}
+  var div=document.createElement('div');div.className='reply-form';div.id='reply-form-'+cmtIdx;
+  div.innerHTML='<input class="reply-inp" placeholder="Balas komentar…" onkeydown="if(event.key===\'Enter\')ztAddReply(\''+vidId+'\','+cmtIdx+',this)">'
+    +'<button class="ztbtn ztbtn-red ztbtn-sm" onclick="ztAddReply(\''+vidId+'\','+cmtIdx+',this.previousElementSibling)">Kirim</button>';
+  var repliesEl=document.getElementById('replies-'+cmtIdx);if(repliesEl)repliesEl.before(div);
+  var inp=div.querySelector('input');if(inp)inp.focus();
+}
+
+async function ztAddReply(vidId,cmtIdx,inputEl){
+  if(!ZT.user){showToast('ZennTube','Login dulu!','ℹ️');return}
+  var text=inputEl?inputEl.value.trim():'';if(!text)return;
+  var videos=await ztLoad();var v=videos.find(function(x){return x.id===vidId});if(!v||!v.comments[cmtIdx])return;
+  if(!v.comments[cmtIdx].replies)v.comments[cmtIdx].replies=[];
+  v.comments[cmtIdx].replies.push({user:ZT.user.name,emoji:ZT.user.emoji||'',text:text,ts:Date.now()});
+  await ztSave(videos);
+  var list=document.getElementById('cmt-list');if(list)list.innerHTML=ztRenderComments(v.comments,vidId);
+  showToast('ZennTube','Balasan ditambahkan!','💬','success');
+}
+
+async function ztLikeCmt(vidId,cmtIdx){
+  if(!ZT.user)return;
+  var videos=await ztLoad();var v=videos.find(function(x){return x.id===vidId});if(!v||!v.comments[cmtIdx])return;
+  v.comments[cmtIdx].likes=(v.comments[cmtIdx].likes||0)+1;
+  await ztSave(videos);
+  var els=document.querySelectorAll('#cmt-'+cmtIdx+' .cmt-act');if(els[0])els[0].textContent='👍 '+v.comments[cmtIdx].likes;
+}
+
+// VIDEO CONTROLS
+function ztTogglePlay(){var v=document.getElementById('zt-vid');if(!v)return;if(v.paused){v.play();document.getElementById('zt-playbtn').textContent='⏸'}else{v.pause();document.getElementById('zt-playbtn').textContent='▶'}}
+function ztSkip(s){var v=document.getElementById('zt-vid');if(v)v.currentTime=Math.max(0,Math.min(v.duration||0,v.currentTime+s))}
+function ztSeekTo(s){var v=document.getElementById('zt-vid');if(v){v.currentTime=s;v.play()}}
+function ztSetVol(val){var v=document.getElementById('zt-vid');if(v)v.volume=val;var b=document.getElementById('zt-volbtn');if(b)b.textContent=val>0.5?'🔊':val>0?'🔉':'🔇'}
+function ztToggleMute(){var v=document.getElementById('zt-vid');if(!v)return;v.muted=!v.muted;var b=document.getElementById('zt-volbtn');if(b)b.textContent=v.muted?'🔇':'🔊'}
+function ztSetSpeed(s){var v=document.getElementById('zt-vid');if(v)v.playbackRate=parseFloat(s);ZT.settings.speed=parseFloat(s);ztSaveLocal()}
+function ztToggleLoop(){ZT.settings.loop=!ZT.settings.loop;var v=document.getElementById('zt-vid');if(v)v.loop=ZT.settings.loop;var b=document.getElementById('zt-loopbtn');if(b)b.textContent=ZT.settings.loop?'🔁':'↩';ztSaveLocal()}
+function ztUpdateProgress(){var v=document.getElementById('zt-vid');if(!v||!v.duration)return;var pct=(v.currentTime/v.duration)*100;var f=document.getElementById('zt-prog-fill');if(f)f.style.width=pct+'%';var ct=document.getElementById('zt-ctime');if(ct)ct.textContent=ztFT(v.currentTime)+' / '+ztFT(v.duration)}
+function ztVideoMeta(){var v=document.getElementById('zt-vid');if(!v)return;v.playbackRate=ZT.settings.speed;v.loop=ZT.settings.loop}
+function ztSeek(e){var v=document.getElementById('zt-vid');if(!v||!v.duration)return;var pct=e.offsetX/e.currentTarget.offsetWidth;v.currentTime=pct*v.duration}
+async function ztVideoEnded(){if(!ZT.settings.autoplay||!ZT.currentId)return;var videos=await ztLoad();var others=videos.filter(function(x){return x.id!==ZT.currentId});if(others.length){var next=others.sort(function(a,b){return b.uploadedAt-a.uploadedAt})[0];ztPlayVideo(next.id)}}
+function ztTheater(){var shell=document.getElementById('zvs');if(!shell)return;shell.classList.toggle('theater')}
+function ztFullscreen(){var v=document.getElementById('zt-vid');if(!v)return;if(document.fullscreenElement)document.exitFullscreen();else if(v.requestFullscreen)v.requestFullscreen()}
+function ztPiP(){var v=document.getElementById('zt-vid');if(!v)return;if(document.pictureInPictureElement)document.exitPictureInPicture();else if(v.requestPictureInPicture)v.requestPictureInPicture().then(function(){var bar=document.getElementById('zt-pip-bar');if(bar)bar.style.display='flex'}).catch(function(){showToast('PiP','Browser tidak mendukung PiP','ℹ️')})}
+
+// INTERACTIONS
+async function ztToggleLike(id){
+  if(!ZT.user){showToast('ZennTube','Login untuk memberi suka!','ℹ️');return}
+  var videos=await ztLoad();var v=videos.find(function(x){return x.id===id});if(!v)return;
+  var btn=document.getElementById('like-btn');var n=document.getElementById('like-n');
+  if(ZT.likes.includes(id)){ZT.likes=ZT.likes.filter(function(x){return x!==id});v.likes=Math.max(0,(v.likes||0)-1);if(btn)btn.classList.remove('on')}
+  else{ZT.likes.push(id);v.likes=(v.likes||0)+1;if(btn)btn.classList.add('on');ZT.dislikes=ZT.dislikes.filter(function(x){return x!==id})}
+  if(n)n.textContent=ztFV(v.likes);ztSaveLocal();await ztSave(videos);
+}
+async function ztToggleDislike(id){
+  if(!ZT.user)return;
+  var videos=await ztLoad();var v=videos.find(function(x){return x.id===id});if(!v)return;
+  if(ZT.dislikes.includes(id)){ZT.dislikes=ZT.dislikes.filter(function(x){return x!==id});v.dislikes=Math.max(0,(v.dislikes||0)-1)}
+  else{ZT.dislikes.push(id);v.dislikes=(v.dislikes||0)+1;ZT.likes=ZT.likes.filter(function(x){return x!==id})}
+  ztSaveLocal();await ztSave(videos);showToast('ZennTube','Dislike dicatat','👎');
+}
+function ztToggleSub(channel){
+  if(!ZT.user){showToast('ZennTube','Login untuk subscribe!','ℹ️');return}
+  var btn=document.getElementById('sub-btn');
+  if(ZT.subs.includes(channel)){ZT.subs=ZT.subs.filter(function(x){return x!==channel});if(btn){btn.textContent='+ Subscribe';btn.classList.remove('subbed')}showToast('ZennTube','Berhenti subscribe '+channel,'ℹ️')}
+  else{ZT.subs.push(channel);if(btn){btn.textContent='✓ Berlangganan';btn.classList.add('subbed')}showToast('ZennTube','Subscribe '+channel+'! 🔔','✅','success');ztPushNotif('Baru dari '+channel,'Video baru akan muncul di feed kamu','🔔')}
+  ztSaveLocal();
+}
+function ztToggleWL(id){
+  var btn=document.getElementById('wl-btn');
+  if(ZT.watchLater.includes(id)){ZT.watchLater=ZT.watchLater.filter(function(x){return x!==id});if(btn){btn.textContent='🕐 Tonton Nanti';btn.classList.remove('on')}showToast('ZennTube','Dihapus dari Tonton Nanti','ℹ️')}
+  else{ZT.watchLater.push(id);if(btn){btn.textContent='🕐 Tersimpan';btn.classList.add('on')}showToast('ZennTube','Ditambahkan ke Tonton Nanti!','✅','success')}
+  ztSaveLocal();
+}
+async function ztDownload(id){var videos=await ztLoad();var v=videos.find(function(x){return x.id===id});if(!v)return;var a=document.createElement('a');a.href=v.url;a.download=v.title+'.mp4';a.click();showToast('ZennTube','Download dimulai!','⬇️','success')}
+
+async function ztDeleteConfirm(id){
+  if(!ZT.user){showToast('ZennTube','Login untuk menghapus!','❌');return}
+  var videos=await ztLoad();var v=videos.find(function(x){return x.id===id});if(!v)return;
+  if(v.channel!==ZT.user.name){showToast('ZennTube','Hanya pemilik yang bisa menghapus!','🚫','error');return}
+  showModalConfirm('🗑 Hapus "'+v.title+'"?','Video yang dihapus tidak bisa dikembalikan.',async function(){
+    var updated=videos.filter(function(x){return x.id!==id});await ztSave(updated);await ztUpdateStat();
+    showToast('ZennTube','Video berhasil dihapus','✅','success');
+    var el=document.getElementById('vc-'+id);if(el)el.remove();
+    if(ZT.currentId===id){ZT.currentId=null;ztNav('channel')}else ztRenderPage(ZT.page);
+  });
+}
+
+async function ztAddToPlaylist(id){
+  var pl=ZT.playlists;
+  var opts=pl.map(function(p){return '<button class="ztbtn ztbtn-ghost" style="width:100%;margin-bottom:6px;text-align:left;padding:8px 12px;font-size:12px" onclick="ztDoAddPL(\''+id+'\',\''+p.id+'\');closeModal()">'+p.icon+' '+p.name+' ('+p.videos.length+')</button>';}).join('');
+  showModalMsg('📑 Tambah ke Playlist',opts+'<button class="ztbtn ztbtn-red ztbtn-sm" style="margin-top:4px" onclick="ztNewPlaylist()">+ Playlist Baru</button>');
+}
+function ztDoAddPL(vidId,plId){var pl=ZT.playlists.find(function(p){return p.id===plId});if(!pl)return;if(!pl.videos.includes(vidId))pl.videos.push(vidId);ztSaveLocal();showToast('ZennTube','Ditambahkan ke "'+pl.name+'"!','✅','success')}
+
+// ── UPLOAD ──
+function ztRenderUpload(){
+  var m=document.getElementById('zt-main');if(!m)return;
+  ZT.uploadFile=null;ZT.tags=[];ZT.chapters=[];ZT.customThumb=null;
+  if(ZT.uploadURL){URL.revokeObjectURL(ZT.uploadURL);ZT.uploadURL=null}
+  m.innerHTML='<div class="zt-upload-wrap">'
+    +'<div class="zt-section-hd" style="margin-bottom:12px"><span>⬆️ Upload Video Baru</span></div>'
+    +'<div class="zt-uzone" id="zt-uzone" ondrop="ztDrop(event)" ondragover="event.preventDefault();this.classList.add(\'drag\')" ondragleave="this.classList.remove(\'drag\')">'
+    +'<input type="file" id="zt-file" accept="video/*" onchange="ztFileSelect(this)">'
+    +'<div style="font-size:40px;margin-bottom:10px">🎬</div>'
+    +'<div style="font-size:15px;font-weight:700;margin-bottom:4px">Seret & lepas video di sini</div>'
+    +'<div style="font-size:12px;color:var(--t2)">atau <b style="color:var(--red)">klik untuk pilih file</b><br>MP4, WebM, MOV, AVI, MKV</div>'
+    +'</div>'
+    +'<div id="zt-vprev" style="display:none;gap:12px;background:rgba(0,0,0,.2);border:1px solid var(--b);border-radius:10px;padding:12px;margin-bottom:12px">'
+    +'<div style="width:120px;flex-shrink:0;aspect-ratio:16/9;border-radius:7px;overflow:hidden;background:#000"><video id="zt-pvid" muted style="width:100%;height:100%;object-fit:cover"></video></div>'
+    +'<div style="flex:1"><div id="zt-pname" style="font-size:12.5px;font-weight:600;margin-bottom:2px">—</div><div id="zt-psize" style="font-size:11.5px;color:var(--t2)">—</div>'
+    +'<div class="zt-prog" style="margin-top:6px"><div class="zt-prog-fill" id="zt-pfill"></div></div>'
+    +'<div id="zt-plbl" style="font-size:10.5px;color:var(--t3);margin-top:3px">Siap diunggah</div></div></div>'
+    +'<div class="zt-form" id="zt-form" style="display:none">'
+    +'<div><label class="zfl">Judul Video *</label><input class="zfi" id="zt-ftitle" placeholder="Judul yang menarik…" maxlength="100" oninput="document.getElementById(\'zt-tcnt\').textContent=this.value.length+\'/100\'"><div class="zf-cnt" id="zt-tcnt">0/100</div></div>'
+    +'<div><label class="zfl">Deskripsi</label><textarea class="zfi zfta" id="zt-fdesc" placeholder="Ceritakan tentang video ini…" maxlength="5000"></textarea></div>'
+    +'<div class="zfg2"><div><label class="zfl">Kategori</label><select class="zfi zfsel" id="zt-fcat"><option>🎭 Hiburan</option><option>🎵 Musik</option><option>🎮 Gaming</option><option>🎥 Vlog</option><option>📚 Tutorial</option><option>⚽ Olahraga</option><option>🍜 Kuliner</option><option>💻 Teknologi</option><option>📱 Shorts</option></select></div>'
+    +'<div><label class="zfl">Nama Channel</label><input class="zfi" id="zt-fch" placeholder="Nama channelmu…" maxlength="40" value="'+(ZT.user?ZT.user.name:'')+'"></div></div>'
+    +'<div><label class="zfl">Tags (Enter/koma)</label><div class="tags-w" id="zt-tags-w"><input class="tag-inp" id="zt-tag-inp" placeholder="Tambah tag…" onkeydown="ztTagKey(event)"></div></div>'
+    +'<div style="display:flex;align-items:center;gap:10px;padding:8px 0"><div class="ztog" id="shorts-tog" onclick="this.classList.toggle(\'on\')"></div><div><div style="font-size:12.5px;font-weight:600">Upload sebagai Shorts</div><div style="font-size:11px;color:var(--t3)">Video vertikal pendek</div></div></div>'
+    +'<div style="display:flex;gap:10px;align-items:center;padding-bottom:20px"><button class="zt-pub-btn" id="zt-pub-btn" onclick="ztPublish()">🚀 Publish Video</button><button class="zt-sec-btn" onclick="ztNav(\'home\')">✕ Batal</button></div>'
+    +'</div></div>';
+}
+
+function ztDrop(e){e.preventDefault();document.getElementById('zt-uzone').classList.remove('drag');var f=e.dataTransfer.files[0];if(f&&f.type.startsWith('video/'))ztProcessFile(f);else showToast('Upload','Hanya file video!','❌')}
+function ztFileSelect(inp){var f=inp.files[0];if(f)ztProcessFile(f)}
+function ztProcessFile(file){
+  ZT.uploadFile=file;
+  if(ZT.uploadURL)URL.revokeObjectURL(ZT.uploadURL);
+  ZT.uploadURL=URL.createObjectURL(file);
+  document.getElementById('zt-pname').textContent=file.name;
+  document.getElementById('zt-psize').textContent=(file.size/1024/1024).toFixed(2)+' MB';
+  var pv=document.getElementById('zt-pvid');if(pv)pv.src=ZT.uploadURL;
+  document.getElementById('zt-vprev').style.display='flex';
+  document.getElementById('zt-uzone').style.display='none';
+  document.getElementById('zt-form').style.display='flex';
+  var ti=document.getElementById('zt-ftitle');
+  if(ti&&!ti.value){ti.value=file.name.replace(/\.[^.]+$/,'').replace(/[-_]/g,' ');document.getElementById('zt-tcnt').textContent=ti.value.length+'/100'}
+  showToast('Upload','Video dipilih! Isi detail dan publish.','✅','success');
+}
+function ztTagKey(e){if(e.key==='Enter'||e.key===','){e.preventDefault();var v=e.target.value.trim().replace(/,/g,'');if(v&&!ZT.tags.includes(v)&&ZT.tags.length<20){ZT.tags.push(v);var w=document.getElementById('zt-tags-w'),inp=document.getElementById('zt-tag-inp'),p=document.createElement('span');p.className='tag-pill';p.innerHTML=v+'<span class="tx" onclick="ztRmTag(\''+v+'\',this.parentElement)">✕</span>';w.insertBefore(p,inp)}e.target.value=''}}
+function ztRmTag(t,el){ZT.tags=ZT.tags.filter(function(x){return x!==t});el.remove()}
+
+async function ztPublish(){
+  var title=document.getElementById('zt-ftitle').value.trim();
+  var desc=document.getElementById('zt-fdesc').value.trim();
+  var catRaw=document.getElementById('zt-fcat').value||'Hiburan';
+  var cat=catRaw.replace(/[^\w\s]/g,'').trim().split(' ').slice(-1)[0]||'Hiburan';
+  var channel=document.getElementById('zt-fch').value.trim()||'Anonim';
+  var isShorts=document.getElementById('shorts-tog').classList.contains('on');
+  if(!ZT.uploadFile){showToast('Upload','Pilih file video dulu!','❌');return}
+  if(!title){showToast('Upload','Judul wajib diisi!','❌');return}
+  var btn=document.getElementById('zt-pub-btn');if(btn){btn.disabled=true;btn.textContent='⏳ Menyimpan…'}
+  var pfill=document.getElementById('zt-pfill'),plbl=document.getElementById('zt-plbl');
+  var p=0;var iv=setInterval(function(){p=Math.min(p+Math.random()*10,90);if(pfill)pfill.style.width=p+'%';if(plbl)plbl.textContent='Menyimpan… '+Math.floor(p)+'%'},200);
+  var reader=new FileReader();
+  reader.onload=async function(e){
+    clearInterval(iv);if(pfill)pfill.style.width='100%';if(plbl)plbl.textContent='Selesai! ✅';
+    var dur='—';try{var tv=document.getElementById('zt-pvid');if(tv&&tv.duration&&isFinite(tv.duration))dur=ztFT(tv.duration)}catch(err){}
+    if(!ZT.user&&channel!=='Anonim'){ZT.user={name:channel,handle:'@'+channel.toLowerCase().replace(/\s+/g,''),bio:'',color:ztUserColor(channel),emoji:'',bannerColor:'linear-gradient(135deg,rgba(255,61,90,.3),rgba(79,142,247,.2))',links:[],joinDate:Date.now()};ztSaveLocal();ztUpdateAvatar()}
+    var vid={id:'zt_'+Date.now()+'_'+Math.random().toString(36).substr(2,8),title:title,description:desc,category:isShorts?'Shorts':cat,channel:channel,tags:ZT.tags,url:e.target.result,duration:dur,views:0,likes:0,dislikes:0,uploadedAt:Date.now(),comments:[],chapters:[],isShorts:isShorts,thumbnail:null,userColor:ZT.user?ZT.user.color:ztUserColor(channel),userEmoji:ZT.user?ZT.user.emoji:''};
+    var videos=await ztLoad();videos.unshift(vid);await ztSave(videos);await ztUpdateStat();
+    if(btn){btn.disabled=false;btn.textContent='🚀 Publish Video'}
+    ZT.uploadFile=null;ZT.tags=[];
+    ztPushNotif('Video Published!','"'+title+'" berhasil dipublish!','🎬');
+    showToast('ZennTube','"'+title+'" berhasil dipublish! 🎉','✅','success');
+    setTimeout(function(){ztNav('home')},1200);
+  };
+  reader.onerror=function(){clearInterval(iv);if(btn){btn.disabled=false;btn.textContent='🚀 Publish'}showToast('Upload','Gagal membaca file!','❌')};
+  reader.readAsDataURL(ZT.uploadFile);
+}
+
+// ── HISTORY ──
+async function ztRenderHistory(){
+  var m=document.getElementById('zt-main');if(!m)return;
+  var videos=await ztLoad();
+  var histVids=ZT.history.map(function(id){return videos.find(function(x){return x.id===id})}).filter(Boolean);
+  m.innerHTML='<div class="zt-section-hd"><span>🕐 Riwayat Tontonan</span><a onclick="ztClearHistory()">🗑 Hapus Semua</a></div>'
+    +(histVids.length?histVids.map(function(v){
+      return '<div class="hist-item" onclick="ztPlayVideo(\''+v.id+'\')">'
+        +'<div class="hist-item-tb">'+ztThumbHTML(v)+'</div>'
+        +'<div style="flex:1"><div style="font-size:12.5px;font-weight:600;margin-bottom:3px">'+v.title+'</div><div style="font-size:11px;color:var(--t3)">'+v.channel+' · '+ztFV(v.views)+' tayangan</div></div>'
+        +'<button class="hist-del" onclick="event.stopPropagation();ztRemoveHistory(\''+v.id+'\',this.closest(\'.hist-item\'))">Hapus</button>'
+        +'</div>';
+    }).join(''):ztEmptyState('🕐','Riwayat Kosong','Tonton video untuk mulai mengisi riwayat.',false));
+}
+function ztRemoveHistory(id,el){ZT.history=ZT.history.filter(function(x){return x!==id});ztSaveLocal();if(el)el.remove()}
+function ztClearHistory(){ZT.history=[];ztSaveLocal();ztRenderHistory();showToast('ZennTube','Riwayat dihapus','✅','success')}
+
+// ── WATCH LATER ──
+async function ztRenderWatchLater(){
+  var m=document.getElementById('zt-main');if(!m)return;
+  var videos=await ztLoad();
+  var wlVids=ZT.watchLater.map(function(id){return videos.find(function(x){return x.id===id})}).filter(Boolean);
+  m.innerHTML='<div class="zt-section-hd"><span>⏰ Tonton Nanti</span></div><div class="zt-grid">'+(wlVids.length?wlVids.map(ztVCard).join(''):ztEmptyState('⏰','Belum Ada Video','Simpan video untuk ditonton nanti.',false))+'</div>';
+}
+
+// ── PROFILE ──
+async function ztRenderProfile(){
+  var m=document.getElementById('zt-main');if(!m)return;
+  if(!ZT.user){m.innerHTML='<div style="height:100%;display:flex;align-items:center;justify-content:center"><div class="zt-empty"><div class="ei">👤</div><h3>Belum Login</h3><p>Buat profil channelmu dulu.</p><button class="ztbtn ztbtn-red" style="margin-top:10px" onclick="document.getElementById(\'zt-setup\').classList.add(\'open\')">🚀 Buat Channel</button></div></div>';return}
+  var videos=await ztLoad();
+  var mine=videos.filter(function(v){return v.channel===ZT.user.name}).sort(function(a,b){return b.uploadedAt-a.uploadedAt});
+  var totViews=mine.reduce(function(s,v){return s+(v.views||0)},0);
+  var totLikes=mine.reduce(function(s,v){return s+(v.likes||0)},0);
+  var u=ZT.user;
+  m.style.padding='0';
+  m.innerHTML='<div class="zt-profile">'
+    +'<div class="zt-ch-banner" style="background:'+(u.bannerColor||'linear-gradient(135deg,rgba(255,61,90,.3),rgba(79,142,247,.2))')+'">'+(u.bannerImg?'<img src="'+u.bannerImg+'" class="zt-ch-banner-img">':'')+'</div>'
+    +'<div class="zt-ch-header"><div class="zt-ch-ava-wrap">'
+    +'<div class="zt-ch-ava" style="background:'+(u.color||ztUserColor(u.name))+'">'+((u.emoji)||ztIni(u.name))+'</div>'
+    +'<div><button class="ztbtn ztbtn-ghost ztbtn-sm" onclick="openEP()">✏️ Edit Profil</button><button class="ztbtn ztbtn-red ztbtn-sm" onclick="ztNav(\'upload\')" style="margin-left:6px">⬆ Upload</button></div>'
+    +'</div>'
+    +'<div class="zt-ch-name">'+u.name+'</div>'
+    +'<div class="zt-ch-handle">'+(u.handle||('@'+u.name.toLowerCase().replace(/\s+/g,'')))+'</div>'
+    +(u.bio?'<div class="zt-ch-bio">'+u.bio+'</div>':'')
+    +'<div class="zt-ch-stats">'
+    +'<div class="zt-cstat"><div class="csn">'+mine.length+'</div><div class="csl">Video</div></div>'
+    +'<div class="zt-cstat"><div class="csn">'+ztFV(totViews)+'</div><div class="csl">Tayangan</div></div>'
+    +'<div class="zt-cstat"><div class="csn">'+totLikes+'</div><div class="csl">Suka</div></div>'
+    +'<div class="zt-cstat"><div class="csn">'+ZT.subs.length+'</div><div class="csl">Subscribed</div></div>'
+    +'</div></div>'
+    +'<div class="ztabs"><button class="ztab-btn on" onclick="ztChTab(\'videos\',this)">Video</button><button class="ztab-btn" onclick="ztChTab(\'about\',this)">Tentang</button></div>'
+    +'<div class="ztab-content on" id="zttab-videos"><div class="zt-grid">'+(mine.length?mine.map(ztVCard).join(''):ztEmptyState('📹','Belum Ada Video','Upload video pertamamu!',true))+'</div></div>'
+    +'<div class="ztab-content" id="zttab-about"><div style="max-width:500px;padding:8px 0"><div style="font-size:13px;color:var(--t1);margin-bottom:12px;line-height:1.8">'+(u.bio||'Belum ada bio.')+'</div><div style="font-size:12px;color:var(--t3)">📅 Bergabung: '+new Date(u.joinDate||Date.now()).toLocaleDateString('id-ID',{year:'numeric',month:'long'})+'</div></div></div>'
+    +'</div>';
+}
+function ztChTab(tab,btn){document.querySelectorAll('.ztab-btn').forEach(function(b){b.classList.remove('on')});document.querySelectorAll('.ztab-content').forEach(function(c){c.classList.remove('on')});btn.classList.add('on');var el=document.getElementById('zttab-'+tab);if(el)el.classList.add('on')}
+
+// ── ANALYTICS ──
+async function ztRenderAnalytics(){
+  var m=document.getElementById('zt-main');if(!m)return;
+  if(!ZT.user){m.innerHTML='<div class="zt-empty"><div class="ei">📊</div><h3>Login Dulu</h3></div>';return}
+  var videos=await ztLoad();
+  var mine=videos.filter(function(v){return v.channel===ZT.user.name});
+  var totV=mine.reduce(function(s,v){return s+(v.views||0)},0);
+  var totL=mine.reduce(function(s,v){return s+(v.likes||0)},0);
+  var totC=mine.reduce(function(s,v){return s+(v.comments?v.comments.length:0)},0);
+  var tableRows=mine.slice(0,10).map(function(v){return '<tr style="border-bottom:1px solid rgba(255,255,255,.04);cursor:pointer" onclick="ztPlayVideo(\''+v.id+'\')"><td style="padding:7px 6px;color:var(--t1);max-width:180px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">'+v.title+'</td><td style="padding:7px 6px;text-align:right;color:var(--t2)">'+ztFV(v.views||0)+'</td><td style="padding:7px 6px;text-align:right;color:var(--grn)">'+ztFV(v.likes||0)+'</td><td style="padding:7px 6px;text-align:right;color:var(--ylw)">'+(v.comments?v.comments.length:0)+'</td></tr>';}).join('');
+  m.innerHTML='<div class="zt-analytics"><div class="zt-section-hd"><span>📊 Analitik Channel</span></div>'
+    +'<div class="analytics-grid">'
+    +'<div class="anal-card"><div class="anal-lbl">Total Tayangan</div><div class="anal-val" style="color:var(--red)">'+ztFV(totV)+'</div><div class="anal-bar"><div class="anal-fill" style="width:'+Math.min(100,totV/10)+'%"></div></div></div>'
+    +'<div class="anal-card"><div class="anal-lbl">Total Video</div><div class="anal-val" style="color:var(--blue)">'+mine.length+'</div><div class="anal-bar"><div class="anal-fill" style="width:'+Math.min(100,mine.length*5)+'%;background:var(--blue)"></div></div></div>'
+    +'<div class="anal-card"><div class="anal-lbl">Total Suka</div><div class="anal-val" style="color:var(--grn)">'+ztFV(totL)+'</div><div class="anal-bar"><div class="anal-fill" style="width:'+Math.min(100,totL/5)+'%;background:var(--grn)"></div></div></div>'
+    +'<div class="anal-card"><div class="anal-lbl">Komentar</div><div class="anal-val" style="color:var(--ylw)">'+totC+'</div><div class="anal-bar"><div class="anal-fill" style="width:'+Math.min(100,totC*2)+'%;background:var(--ylw)"></div></div></div>'
+    +'</div>'
+    +(mine.length?'<table style="width:100%;border-collapse:collapse;font-size:12px"><tr style="border-bottom:1px solid var(--b)"><th style="text-align:left;padding:6px;color:var(--t3);font-weight:600">Video</th><th style="text-align:right;padding:6px;color:var(--t3);font-weight:600">Tayangan</th><th style="text-align:right;padding:6px;color:var(--t3);font-weight:600">Suka</th><th style="text-align:right;padding:6px;color:var(--t3);font-weight:600">Komentar</th></tr>'+tableRows+'</table>':ztEmptyState('📊','Belum Ada Data','Upload video untuk melihat analitik.',true))
+    +'</div>';
+}
+
+// ── ZT SETTINGS ──
+function ztRenderZTSettings(){
+  var m=document.getElementById('zt-main');if(!m)return;
+  var s=ZT.settings;
+  m.innerHTML='<div class="zt-settings"><div class="zt-section-hd"><span>⚙️ Pengaturan ZennTube</span></div>'
+    +'<div class="zt-setting-section"><div class="zt-ss-title">🎬 Pemutaran</div><div class="stcard">'
+    +'<div class="zt-ss-row"><div><div class="zt-ss-lbl">Autoplay</div></div><div class="ztog'+(s.autoplay?' on':'')+'" onclick="this.classList.toggle(\'on\');ZT.settings.autoplay=this.classList.contains(\'on\');ztSaveLocal()"></div></div>'
+    +'<div class="zt-ss-row"><div><div class="zt-ss-lbl">Loop Video</div></div><div class="ztog'+(s.loop?' on':'')+'" onclick="this.classList.toggle(\'on\');ZT.settings.loop=this.classList.contains(\'on\');ztSaveLocal()"></div></div>'
+    +'<div class="zt-ss-row"><div><div class="zt-ss-lbl">Ambient Mode</div></div><div class="ztog'+(s.ambientMode?' on':'')+'" onclick="this.classList.toggle(\'on\');ZT.settings.ambientMode=this.classList.contains(\'on\');ztSaveLocal()"></div></div>'
+    +'</div></div>'
+    +'<div class="zt-setting-section"><div class="zt-ss-title">🗑 Data</div><div class="stcard">'
+    +'<div class="zt-ss-row"><div><div class="zt-ss-lbl">Hapus Riwayat</div></div><button class="stbtn dng" onclick="ztClearHistory()">Hapus</button></div>'
+    +'<div class="zt-ss-row"><div><div class="zt-ss-lbl">Reset Profil</div></div><button class="stbtn dng" onclick="ztResetProfile()">Reset</button></div>'
+    +'</div></div></div>';
+}
+function ztResetProfile(){if(confirm('Reset profil lokal?')){ZT.user=null;ZT.likes=[];ZT.dislikes=[];ZT.watchLater=[];ZT.history=[];ZT.subs=[];ZT.playlists=[{id:'wl',name:'Tonton Nanti',videos:[],icon:'🕐'}];ztSaveLocal();ztUpdateAvatar();showToast('ZennTube','Profil direset','✅');ztNav('home')}}
+
+// ── SEARCH ──
+async function ztSearch(q){
+  q=q?q.trim():'';if(!q)return;ZT.page='search';
+  document.querySelectorAll('.ztnav').forEach(function(n){n.classList.remove('on')});
+  var m=document.getElementById('zt-main');if(!m)return;
+  var videos=await ztLoad();var ql=q.toLowerCase();
+  var res=videos.filter(function(v){return v.title.toLowerCase().includes(ql)||(v.channel||'').toLowerCase().includes(ql)||(v.description||'').toLowerCase().includes(ql)||(v.tags||[]).some(function(t){return t.toLowerCase().includes(ql)})||(v.category||'').toLowerCase().includes(ql)});
+  m.innerHTML='<div class="zt-section-hd"><span>🔍 Hasil: "'+q+'"</span><span style="font-size:11px;color:var(--t3)">'+res.length+' video</span></div><div class="zt-grid">'+(res.length?res.map(ztVCard).join(''):ztEmptyState('🔍','Tidak Ditemukan','Coba kata kunci lain.',false))+'</div>';
+}
+function ztFilterCat(cat){ztNav('home');setTimeout(function(){ztRenderHome(cat)},50)}
+
+// ── NOTIFICATIONS ──
+function ztPushNotif(title,msg,ico){
+  ico=ico||'🔔';
+  var list=document.getElementById('zt-notif-list');if(!list)return;
+  var item=document.createElement('div');item.className='notif-item';
+  item.innerHTML='<span class="notif-ico">'+ico+'</span><div><div class="notif-text"><b>'+title+'</b></div><div class="notif-text">'+msg+'</div><div class="notif-time">Baru saja</div></div>';
+  list.prepend(item);
+  var ph=list.querySelector('div[style]');if(ph&&ph.textContent.includes('Tidak ada'))ph.remove();
+}
+
+// ── EDIT PROFILE ──
+var EP_COLORS=['#ff3d5a','#7c6aff','#0078d4','#30d158','#f59e0b','#e95420','#4f8ef7','#22c55e'];
+var EP_EMOJIS=['','🎬','🎵','🎮','🎥','📹','🌟','🔥','💎','🎯','🚀','👑'];
+var EP_BANNERS=['linear-gradient(135deg,rgba(255,61,90,.35),rgba(255,107,53,.2),#0a0c10)','linear-gradient(135deg,rgba(124,106,255,.3),rgba(79,142,247,.2),#0a0c10)','linear-gradient(135deg,rgba(0,120,212,.3),rgba(34,197,94,.15),#0a0c10)','linear-gradient(135deg,rgba(245,158,11,.3),rgba(233,84,32,.2),#0a0c10)'];
+var epDraft={};
+function openEP(){
+  if(!ZT.user)return;
+  epDraft=Object.assign({},ZT.user);
+  var body=document.getElementById('ep-body');if(!body)return;
+  var colorPicks=EP_COLORS.map(function(c){return'<div class="ep-cp'+(epDraft.color===c?' sel':'')+'" style="background:'+c+'" onclick="epSetColor(\''+c+'\',this)"></div>';}).join('');
+  var emojiPicks=EP_EMOJIS.map(function(e){return'<div class="ep-emoji'+(epDraft.emoji===e?' sel':'')+'" onclick="epSetEmoji(\''+e+'\',this)">'+(e||'Aa')+'</div>';}).join('');
+  var bannerPicks=EP_BANNERS.map(function(b){return'<div style="width:52px;height:28px;border-radius:5px;background:'+b+';cursor:pointer;border:2px solid '+(epDraft.bannerColor===b?'#fff':'transparent')+'" onclick="epSetBanner(\''+b+'\',this)"></div>';}).join('');
+  body.innerHTML='<div><label class="zfl">Banner</label><div class="ep-banner-edit" style="background:'+(epDraft.bannerColor||EP_BANNERS[0])+'" id="ep-banner-prev"><div class="ep-banner-overlay">📷 Upload Banner</div><input type="file" accept="image/*" onchange="epUploadBanner(this)"></div><div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:7px">'+bannerPicks+'</div></div>'
+    +'<div><label class="zfl">Avatar</label><div class="ep-ava-edit-row"><div class="ep-ava-preview" style="background:'+(epDraft.color||EP_COLORS[0])+'" id="ep-ava-prev">'+(epDraft.emoji||ztIni(epDraft.name||'?'))+'</div><div style="flex:1"><div style="font-size:11px;color:var(--t3);margin-bottom:6px">Warna</div><div class="ep-color-picks">'+colorPicks+'</div></div></div>'
+    +'<div style="font-size:11px;color:var(--t3);margin:8px 0 5px">Emoji Avatar</div><div class="ep-emoji-grid">'+emojiPicks+'</div></div>'
+    +'<div class="zfg2"><div><label class="zfl">Nama Channel</label><input class="zfi" id="ep-name" value="'+(epDraft.name||'')+'" maxlength="40" oninput="epPreviewName(this.value)"></div><div><label class="zfl">Handle (@)</label><input class="zfi" id="ep-handle" value="'+(epDraft.handle||'').replace('@','')+'" maxlength="30" placeholder="nama_channel"></div></div>'
+    +'<div><label class="zfl">Bio</label><textarea class="zfi zfta" id="ep-bio" maxlength="300" placeholder="Ceritakan tentang channelmu…">'+(epDraft.bio||'')+'</textarea></div>';
+  document.getElementById('ep-modal').classList.add('open');
+}
+function closeEP(){document.getElementById('ep-modal').classList.remove('open')}
+function epSetColor(c,el){epDraft.color=c;document.querySelectorAll('.ep-cp').forEach(function(x){x.classList.remove('sel')});el.classList.add('sel');var pr=document.getElementById('ep-ava-prev');if(pr)pr.style.background=c}
+function epSetEmoji(e,el){epDraft.emoji=e;document.querySelectorAll('.ep-emoji').forEach(function(x){x.classList.remove('sel')});el.classList.add('sel');var pr=document.getElementById('ep-ava-prev');if(pr)pr.textContent=e||ztIni(document.getElementById('ep-name').value||ZT.user.name||'?')}
+function epSetBanner(b,el){epDraft.bannerColor=b;epDraft.bannerImg='';document.querySelectorAll('[onclick*="epSetBanner"]').forEach(function(x){x.style.borderColor='transparent'});el.style.borderColor='#fff';var pr=document.getElementById('ep-banner-prev');if(pr){pr.style.background=b;var img=pr.querySelector('img');if(img)img.remove()}}
+function epUploadBanner(inp){var f=inp.files[0];if(!f)return;var r=new FileReader();r.onload=function(e){epDraft.bannerImg=e.target.result;var pr=document.getElementById('ep-banner-prev');if(pr){var img=pr.querySelector('img');if(!img){img=document.createElement('img');img.style.cssText='width:100%;height:100%;object-fit:cover;position:absolute;inset:0;border-radius:inherit';pr.appendChild(img)}img.src=e.target.result}};r.readAsDataURL(f)}
+function epPreviewName(v){var pr=document.getElementById('ep-ava-prev');if(pr&&!epDraft.emoji)pr.textContent=v?v[0].toUpperCase():'?'}
+function saveEP(){
+  if(!ZT.user)return;
+  var name=document.getElementById('ep-name').value.trim();if(!name){showToast('Profil','Nama wajib diisi!','❌');return}
+  ZT.user=Object.assign({},ZT.user,epDraft,{name:name,handle:'@'+(document.getElementById('ep-handle').value.trim()||name.toLowerCase().replace(/\s+/g,'')),bio:document.getElementById('ep-bio').value.trim()||''});
+  ztSaveLocal();ztUpdateAvatar();closeEP();
+  showToast('ZennTube','Profil berhasil diperbarui! ✨','✅','success');
+  ztRenderProfile();
+}
+
+// ══════════════════════════════════
+//  MODAL HELPERS
+// ══════════════════════════════════
+var _modalCb=null;
+function showModalConfirm(title,msg,cb){
+  _modalCb=cb;
+  var w=document.getElementById('wc-zenntube');if(!w)return;
+  var mEl=document.getElementById('zt-confirm-modal');
+  if(!mEl){mEl=document.createElement('div');mEl.id='zt-confirm-modal';mEl.style.cssText='position:absolute;inset:0;background:rgba(0,0,0,.7);backdrop-filter:blur(6px);z-index:150;display:flex;align-items:center;justify-content:center';mEl.innerHTML='<div style="background:var(--panel2);border:1px solid var(--bh);border-radius:14px;padding:22px;width:300px;box-shadow:0 20px 60px rgba(0,0,0,.85)"><h3 id="cm-title" style="font-size:15px;font-weight:800;margin-bottom:6px"></h3><p id="cm-msg" style="font-size:12.5px;color:var(--t2);margin-bottom:16px;line-height:1.6"></p><div style="display:flex;gap:8px;justify-content:flex-end"><button class="zt-sec-btn" onclick="closeModal()" style="font-size:12px">Batal</button><button class="stbtn dng" onclick="doConfirm()" style="font-size:12.5px">Hapus</button></div></div>';w.appendChild(mEl)}
+  document.getElementById('cm-title').textContent=title;document.getElementById('cm-msg').textContent=msg;mEl.style.display='flex';
+}
+function showModalMsg(title,bodyHTML){
+  var w=document.getElementById('wc-zenntube');if(!w)return;
+  var mEl=document.getElementById('zt-msg-modal');
+  if(!mEl){mEl=document.createElement('div');mEl.id='zt-msg-modal';mEl.style.cssText='position:absolute;inset:0;background:rgba(0,0,0,.65);backdrop-filter:blur(6px);z-index:150;display:flex;align-items:center;justify-content:center';w.appendChild(mEl)}
+  mEl.innerHTML='<div style="background:var(--panel2);border:1px solid var(--bh);border-radius:14px;padding:20px;width:300px;max-height:400px;overflow-y:auto;box-shadow:0 20px 60px rgba(0,0,0,.85)"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px"><h3 style="font-size:14px;font-weight:800">'+title+'</h3><button onclick="closeModal()" style="background:transparent;border:none;color:var(--t2);font-size:18px;cursor:pointer">✕</button></div>'+bodyHTML+'</div>';
+  mEl.style.display='flex';mEl.onclick=function(e){if(e.target===mEl)closeModal()};
+}
+function closeModal(){['zt-confirm-modal','zt-msg-modal'].forEach(function(id){var el=document.getElementById(id);if(el)el.style.display='none'})}
+function doConfirm(){if(_modalCb){_modalCb();_modalCb=null}closeModal()}
+
+// ══════════════════════════════════
+//  OS SETTINGS
+// ══════════════════════════════════
+var ST={accentColor:'#7c6aff'};
+var stMenus=[['🖥️','tampilan','Tampilan'],['🔊','suara','Suara'],['🌐','jaringan','Jaringan'],['🔒','privasi','Privasi'],['🖱️','mouse','Mouse'],['⌨️','keyboard','Keyboard'],['🔋','baterai','Baterai'],['🎨','personalisasi','Personalisasi'],['🔔','notifikasi','Notifikasi'],['⚙️','sistem','Sistem']];
+var stCur='tampilan';
+function stPanel(id){
+  if(id==='tampilan')return'<div class="sth">🖥️ Tampilan</div><div class="stcard"><div class="strow"><div><div class="stlbl">Mode Gelap</div></div><div class="tog on" onclick="this.classList.toggle(\'on\')"></div></div><div class="strow"><div><div class="stlbl">Transparansi</div></div><div class="tog on" onclick="this.classList.toggle(\'on\')"></div></div><div class="strow"><div class="stlbl">Kecerahan</div><input type="range" class="stsl" style="width:150px" min="10" max="100" value="80"></div></div>';
+  if(id==='suara')return'<div class="sth">🔊 Suara</div><div class="stcard"><div class="strow"><div class="stlbl">Volume</div><div style="display:flex;align-items:center;gap:8px;width:185px"><input type="range" class="stsl" style="flex:1" min="0" max="100" value="75"><span style="font-size:11px;color:var(--t2);width:30px">75%</span></div></div><div class="strow"><div></div><button class="stbtn" onclick="showToast(\'Suara\',\'🔊 Tes!\',\'🔊\')">▶ Tes Suara</button></div></div>';
+  if(id==='jaringan')return'<div class="sth">🌐 Jaringan</div><div class="stcard"><div class="strow"><div><div class="stlbl">Wi-Fi</div><div class="stsub">ZennNet 5GHz</div></div><div class="tog on" onclick="this.classList.toggle(\'on\')"></div></div><div class="strow"><div><div class="stlbl">Bluetooth</div></div><div class="tog" onclick="this.classList.toggle(\'on\')"></div></div></div>';
+  if(id==='privasi')return'<div class="sth">🔒 Privasi</div><div class="stcard"><div class="strow"><div><div class="stlbl">Kunci Otomatis</div></div><div class="tog on" onclick="this.classList.toggle(\'on\')"></div></div><div class="strow"><div><div class="stlbl">Enkripsi Disk</div></div><span style="color:var(--mac)">✅ Aktif</span></div></div>';
+  if(id==='mouse')return'<div class="sth">🖱️ Mouse</div><div class="stcard"><div class="strow"><div class="stlbl">Kecepatan Pointer</div><input type="range" class="stsl" style="width:150px" min="1" max="100" value="50"></div><div class="strow"><div><div class="stlbl">Natural Scroll</div></div><div class="tog on" onclick="this.classList.toggle(\'on\')"></div></div></div>';
+  if(id==='keyboard')return'<div class="sth">⌨️ Keyboard</div><div class="stcard"><div class="strow"><div class="stlbl">Bahasa</div><select class="stsel"><option>Indonesia</option><option>English (US)</option></select></div></div>';
+  if(id==='baterai')return'<div class="sth">🔋 Baterai</div><div class="stcard"><div class="strow"><div class="stlbl">Status</div><span style="color:var(--mac)">⚡ 98%</span></div><div class="strow"><div><div class="stlbl">Hemat Daya</div></div><div class="tog" onclick="this.classList.toggle(\'on\')"></div></div></div>';
+  if(id==='personalisasi'){
+    var colorPicks=['#7c6aff','#0078d4','#30d158','#ff3d5a','#f59e0b','#ec4899'].map(function(c){return'<div class="cpick'+(ST.accentColor===c?' sel':'')+'" style="background:'+c+'" onclick="setAccentColor(\''+c+'\',this)"></div>';}).join('');
+    var wOpts=walls.map(function(w,i){return'<div class="wopt'+(wIdx===i?' sel':'')+'" style="background:'+w.css+'" title="'+w.l+'" onclick="applyWall('+i+');document.querySelectorAll(\'.wopt\').forEach(function(x){x.classList.remove(\'sel\')});this.classList.add(\'sel\');showToast(\'Wallpaper\',walls['+i+'].l,\'🖼️\')"></div>';}).join('');
+    return'<div class="sth">🎨 Personalisasi</div><div class="stcard"><div class="stlbl" style="margin-bottom:6px">Warna Aksen</div><div class="cpicks">'+colorPicks+'</div></div><div class="stcard"><div class="stlbl" style="margin-bottom:8px">Wallpaper</div><div class="wgrid">'+wOpts+'</div></div>';
+  }
+  if(id==='notifikasi')return'<div class="sth">🔔 Notifikasi</div><div class="stcard"><div class="strow"><div><div class="stlbl">Notifikasi Sistem</div></div><div class="tog on" onclick="this.classList.toggle(\'on\')"></div></div><div class="strow"><div><div class="stlbl">Jangan Ganggu</div></div><div class="tog" onclick="this.classList.toggle(\'on\')"></div></div></div>';
+  if(id==='sistem')return'<div class="sth">⚙️ Sistem</div><div class="stcard"><div class="strow"><div class="stlbl">Versi OS</div><span style="font-family:var(--mono);font-size:11px;color:var(--t2)">Zenn OS 4.0.0</span></div><div class="strow"><div class="stlbl">CPU</div><span style="font-size:11px;color:var(--t2)">Intel Core i9-14900K</span></div></div><div class="stcard"><div class="strow" style="flex-wrap:wrap;gap:7px"><button class="stbtn" onclick="showToast(\'Sistem\',\'Memeriksa update…\',\'🔄\')">🔄 Update</button><button class="stbtn dng" onclick="showToast(\'Sistem\',\'Restart…\',\'⚠️\')">⚠️ Restart</button></div></div>';
+  return'';
+}
+function buildSettings(){
+  var navItems=stMenus.map(function(x){return'<div class="stnavi'+(x[1]===stCur?' on':'')+'" onclick="sNav(\''+x[1]+'\',this)"><span class="si">'+x[0]+'</span>'+x[2]+'</div>';}).join('');
+  return'<div class="stlayout"><div class="stnav" id="stnav">'+navItems+'</div><div class="stpanel" id="stpanel">'+stPanel(stCur)+'</div></div>';
+}
+function sNav(id,el){stCur=id;document.querySelectorAll('.stnavi').forEach(function(x){x.classList.remove('on')});el.classList.add('on');var p=document.getElementById('stpanel');if(p)p.innerHTML=stPanel(id)}
+function setAccentColor(c,el){ST.accentColor=c;document.querySelectorAll('.cpick').forEach(function(x){x.classList.remove('sel')});el.classList.add('sel');document.documentElement.style.setProperty('--zen',c);document.documentElement.style.setProperty('--glow',c)}
+
+// TERMINAL
+var tcmds={
+  help:function(){return'<span class="to">Perintah: help, ls, pwd, whoami, uname, date, clear, echo, neofetch, open [app]</span>'},
+  ls:function(){return'<span class="to">Desktop/ Documents/ Downloads/ Music/ Pictures/ Videos/ ZennTube/</span>'},
+  pwd:function(){return'<span class="to">/home/zennuser</span>'},
+  whoami:function(){return'<span class="to">'+(ZT.user?ZT.user.name:'zennuser')+'</span>'},
+  uname:function(){return'<span class="to">Zenn OS 4.0 zennpc 6.8.0-zenn x86_64</span>'},
+  date:function(){return'<span class="to">'+new Date().toLocaleString('id-ID')+'</span>'},
+  neofetch:function(){return'<span class="to" style="line-height:2"><span style="color:var(--glow)">  ⬡  Zenn OS 4.0</span>\n  OS: Zenn OS 4.0 x86_64\n  Kernel: 6.8.0-zenn\n  User: '+(ZT.user?ZT.user.name:'zennuser')+'\n  CPU: Intel Core i9-14900K\n  RAM: 3.8GiB / 32GiB\n  ZennTube: v3.0 ✅</span>'},
+};
+function buildTerminal(){return'<div class="term" id="tbd"><div><span class="tp">zenn</span><span class="tpa">@zennpc</span>:~$ <span class="tc2">neofetch</span></div><div style="margin:6px 0">'+tcmds.neofetch()+'</div><div class="tinrow"><span class="tp">zenn</span><span class="tpa">@zennpc</span>:<span style="color:var(--mac)">~</span>$&nbsp;<input id="tinput" onkeydown="tkey(event)" style="user-select:text"></div></div>'}
+function tkey(e){if(e.key!=='Enter')return;var inp=document.getElementById('tinput');var cmd=inp.value.trim();inp.value='';var bd=document.getElementById('tbd'),row=bd.querySelector('.tinrow');var cl=document.createElement('div');cl.innerHTML='<span class="tp">zenn</span><span class="tpa">@zennpc</span>:~$ <span class="tc2">'+cmd+'</span>';bd.insertBefore(cl,row);if(!cmd)return;var parts=cmd.split(' ');var base=parts[0];var args=parts.slice(1);var out='';if(base==='clear'){bd.innerHTML='<div class="tinrow"><span class="tp">zenn</span><span class="tpa">@zennpc</span>:<span style="color:var(--mac)">~</span>$&nbsp;<input id="tinput" onkeydown="tkey(event)" style="user-select:text"></div>';document.getElementById('tinput').focus();return}else if(base==='echo')out='<span class="to">'+args.join(' ')+'</span>';else if(base==='open'){var a=args[0];if(WD[a]){openW(a);out='<span class="to">Membuka '+a+'…</span>'}else out='<span class="te">open: \''+( a||'?')+'\' tidak ditemukan</span>'}else if(tcmds[base])out=tcmds[base]();else out='<span class="te">zsh: command not found: '+base+'</span>';var oe=document.createElement('div');oe.innerHTML=out;bd.insertBefore(oe,row);bd.scrollTop=9999}
+
+// FILES
+var FS={'Home':['Desktop','Documents','Downloads','Music','Pictures','Videos','ZennTube'],'Desktop':['ZennTube.lnk','Terminal.lnk','readme.txt'],'Documents':['report.pdf','notes.md'],'Downloads':['video.mp4','archive.zip'],'Music':['playlist.m3u'],'Pictures':['wallpaper.jpg'],'Videos':['recording.mp4'],'ZennTube':['uploads/','thumbnails/','drafts/']};
+var ficos={'folder':'📁','.pdf':'📑','.xlsx':'📊','.jpg':'🖼️','.png':'🖼️','.py':'🐍','.md':'📝','.txt':'📄','.zip':'📦','.mp4':'🎬','.mkv':'🎬','.mp3':'🎵','.m3u':'🎵','.lnk':'🔗','default':'📄'};
+function getIco(n){if(FS[n]||n.endsWith('/'))return ficos['folder'];var ext=n.match(/\.[^.]+$/);return(ext&&ficos[ext[0]])||ficos['default']}
+var fsCur='Home';
+function buildFiles(){return'<div class="fm"><div class="fmsb" id="fmsb">'+buildFmSb()+'</div><div class="fmmain" id="fmmain"></div></div>'}
+function buildFmSb(){return'<div class="fmsbt">Favorit</div>'+['Home','Desktop','Documents','Downloads'].map(function(n){return'<div class="fmsbi'+(n===fsCur?' on':'')+'" onclick="fmNav(\''+n+'\')">'+getIco(n)+' '+n+'</div>';}).join('')+'<div class="fmsbt" style="margin-top:8px">ZennTube</div><div class="fmsbi" onclick="fmNav(\'ZennTube\')">🎬 ZennTube</div>'}
+function fmNav(f){fsCur=f;var sb=document.getElementById('fmsb');if(sb)sb.innerHTML=buildFmSb();var m=document.getElementById('fmmain');if(!m)return;var items=FS[f]||[];m.innerHTML='<div class="fmpath">📁 '+f+'</div><div class="fmgrid">'+(items.length?items.map(function(n){return'<div class="fmitem" ondblclick="fmOpen(\''+n+'\')"><div class="ico">'+getIco(n)+'</div><span>'+n+'</span></div>';}).join(''):'<div style="color:var(--t3);padding:20px;font-size:12px">Folder kosong</div>')+'</div>'}
+function fmOpen(n){if(FS[n]||n.endsWith('/'))fmNav(n.replace('/',''));else if(n==='ZennTube.lnk')openW('zenntube');else showToast('Files','Membuka: '+n,'📄')}
+
+// SYSMON
+var monTimer=null;
+function buildSysmon(){return'<div class="sysmon"><div class="smgrid"><div class="smcard"><div class="smlbl">CPU</div><div class="smval" id="sm-c" style="color:var(--zen)">--</div><div class="smbar"><div class="smfill" id="smb-c" style="background:var(--zen);width:0%"></div></div></div><div class="smcard"><div class="smlbl">Memory</div><div class="smval" id="sm-m" style="color:var(--win)">--</div><div class="smbar"><div class="smfill" id="smb-m" style="background:var(--win);width:0%"></div></div></div><div class="smcard"><div class="smlbl">Disk</div><div class="smval" style="color:var(--mac)">42%</div><div class="smbar"><div class="smfill" style="background:var(--mac);width:42%"></div></div></div><div class="smcard"><div class="smlbl">Network</div><div class="smval" id="sm-n" style="color:var(--red)">--</div><div class="smbar"><div class="smfill" id="smb-n" style="background:var(--red);width:0%"></div></div></div></div><div class="smcard"><div class="smlbl" style="margin-bottom:7px">Proses</div><table class="smtable"><tr><th>PID</th><th>Proses</th><th>CPU%</th><th>RAM</th></tr><tr><td style="color:var(--t3)">1</td><td>init</td><td>0%</td><td>4MB</td></tr><tr><td style="color:var(--t3)">142</td><td>zennwm</td><td>1.8%</td><td>128MB</td></tr><tr><td style="color:var(--t3)">312</td><td>zenntube</td><td>18.2%</td><td>420MB</td></tr></table></div></div>'}
+function startMon(){function tick(){var cpu=20+Math.random()*40,mem=35+Math.random()*25,net=Math.random()*300;var g=function(id){return document.getElementById(id)};if(g('sm-c')){g('sm-c').textContent=cpu.toFixed(1)+'%';g('smb-c').style.width=cpu+'%'}if(g('sm-m')){g('sm-m').textContent=mem.toFixed(1)+'%';g('smb-m').style.width=mem+'%'}if(g('sm-n')){g('sm-n').textContent=net.toFixed(0)+' KB/s';g('smb-n').style.width=Math.min(100,net/3)+'%'}}tick();monTimer=setInterval(tick,2000)}
+
+// ABOUT
+function buildAbout(){return'<div class="about"><div class="alogo">⬡</div><div class="aname">Zenn OS 4.0</div><div class="aver">Build 2026 · ZennTube Platform v3.0</div><div class="achips"><span class="achip" style="color:var(--mac);border-color:var(--mac);background:rgba(48,209,88,.08)">🍎 macOS</span><span class="achip" style="color:var(--win);border-color:var(--win);background:rgba(0,120,212,.08)">🪟 Windows</span><span class="achip" style="color:var(--ub);border-color:var(--ub);background:rgba(233,84,32,.08)">🐧 Ubuntu</span><span class="achip" style="color:var(--red);border-color:var(--red);background:rgba(255,61,90,.08)">🎬 ZennTube</span></div><div style="font-size:12px;color:var(--t2);max-width:300px;line-height:1.7;margin-top:6px">Platform video terintegrasi dalam Zenn OS. Upload, tonton, komentar bersama!</div><div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap;justify-content:center"><button class="ztbtn ztbtn-red" onclick="openW(\'zenntube\')">🎬 ZennTube</button><button class="ztbtn ztbtn-ghost" onclick="openW(\'terminal\')">💻 Terminal</button><button class="ztbtn ztbtn-ghost" onclick="openW(\'settings\')">⚙️ Settings</button></div></div>'}
+
+// SPOTLIGHT
+var spApps=[{i:'🎬',n:'ZennTube',c:'Video Platform',id:'zenntube'},{i:'💻',n:'Terminal',c:'Sistem',id:'terminal'},{i:'📁',n:'File Manager',c:'Sistem',id:'files'},{i:'⚙️',n:'Pengaturan',c:'Sistem',id:'settings'},{i:'📊',n:'System Monitor',c:'Sistem',id:'sysmon'},{i:'⬡',n:'About Zenn OS',c:'Sistem',id:'about'}];
+function toggleSp(){var s=document.getElementById('sp');if(s.classList.contains('open'))s.classList.remove('open');else{s.classList.add('open');var i=document.getElementById('spinput');i.value='';filterSp('');setTimeout(function(){i.focus()},50)}}
+function closeSp(e){if(e.target===document.getElementById('sp'))document.getElementById('sp').classList.remove('open')}
+function filterSp(q){var res=spApps.filter(function(a){return a.n.toLowerCase().includes(q.toLowerCase())});document.getElementById('spres').innerHTML=res.map(function(a){return'<div class="spitem" onclick="openW(\''+a.id+'\');document.getElementById(\'sp\').classList.remove(\'open\')"><span class="spico">'+a.i+'</span><div><div class="spname">'+a.n+'</div><div class="spcat">'+a.c+'</div></div></div>';}).join('')||'<div style="padding:20px;text-align:center;color:var(--t3);font-size:13px">Tidak ada hasil</div>'}
+function spKey(e){if(e.key==='Escape')document.getElementById('sp').classList.remove('open');if(e.key==='Enter'){var f=document.querySelector('.spitem');if(f)f.click()}}
+
+// CTX MENU
+document.addEventListener('contextmenu',function(e){e.preventDefault();var m=document.getElementById('ctx');m.style.left=Math.min(e.clientX,innerWidth-200)+'px';m.style.top=Math.min(e.clientY,innerHeight-200)+'px';m.classList.add('open')});
+document.addEventListener('click',function(e){document.getElementById('ctx').classList.remove('open');var nb=document.getElementById('zt-notif');if(nb&&!nb.contains(e.target))nb.classList.remove('open')});
+function ctxWall(){document.getElementById('ctx').classList.remove('open');applyWall((wIdx+1)%walls.length);showToast('Wallpaper',walls[wIdx].l,'🖼️')}
+
+// TOASTS
+function showToast(title,msg,icon,type){icon=icon||'🔔';type=type||'';var c=document.getElementById('toasts'),t=document.createElement('div');t.className='toast'+(type?' '+type:'');t.innerHTML='<span class="ttico">'+icon+'</span><div><div class="tttl">'+title+'</div><div class="ttmsg">'+msg+'</div></div>';c.appendChild(t);setTimeout(function(){t.style.opacity='0';t.style.transform='translateX(20px)';t.style.transition='all .3s';setTimeout(function(){t.remove()},300)},3800)}
+
+// KEYBOARD
+document.addEventListener('keydown',function(e){if((e.ctrlKey||e.metaKey)&&e.key===' '){e.preventDefault();toggleSp()}if(e.key==='Escape')document.getElementById('sp').classList.remove('open')});
+
+</script>
+</body>
+</html>
